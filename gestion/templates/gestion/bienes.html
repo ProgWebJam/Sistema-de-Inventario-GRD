@@ -3,7 +3,7 @@
 {% block title %}Gestión de Bienes - Inventario GRD{% endblock %}
 
 
-{% block title2 %} Gestión de Bienes Institucionales {% endblock %}
+{% block title2 %} <h2 class="titulo-gestionar"><b>GESTIÓN DE BIENES</b></h2> <hr/>{% endblock %}
 {% block description %} Control de inventario, equipos y elementos asociados a sus respectivas zonas y estados. {% endblock %}
 
 {% block content %}
@@ -30,11 +30,11 @@
             <div class="card-body">
 
                 <!-- TITULO DINAMICA-->
-                <h5 class="fw-bold mb-3 text-dark">
+                <h5 class="fw-bold mb-3">
                     {% if  bien_editar %}
-                        Editar Bienes # {{ bien_editar.id_bien }}
+                        <h3 class="titulo-editar">Editar Bienes # {{ bien_editar.id_bien }}</h3>
                     {% else %}
-                        Registrar Nuevo Bien
+                        <h3 class="titulo-crear">Registrar Nuevo Bien</h3>
                     {% endif %}
                 </h5>
                 
@@ -116,9 +116,9 @@
                         {% if bien_editar %}
                             <!-- Botón para cancelar la edición y regresar al modo creación -->
                             <a href="{% url 'gestionar_bienes' %}" class="btn btn-secondary rounded-pill w-50 py-2">Cancelar</a>
-                            <button type="submit" class="btn btn-warning rounded-pill w-50 fw-semibold shadow-sm py-2 text-dark">Actualizar</button>
+                            <button type="submit" class="btn btn-editar rounded-pill w-50 fw-semibold shadow-sm py-2">Actualizar</button>
                         {% else %}
-                            <button type="submit" class="btn btn-sena rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Ubicación</button>
+                            <button type="submit" class="btn btn-crear rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Ubicación</button>
                         {% endif %}
                     </div> 
 
@@ -131,10 +131,10 @@
     <div class="col-md-8">
         <div class="card shadow-sm border-0 rounded-4 p-3 bg-white">
             <div class="card-body">
-                <h5 class="fw-bold mb-3 text-dark">Inventario de Bienes Registrados</h5>
+                <h3 class="fw-bold mb-3 texto-tabla-lista">Inventario de Bienes Registrados</h3>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
-                        <thead class="table-light">
+                        <thead class="fondo-tabla-fila">
                             <tr>   
                                 <th>Nombre</th>
                                 <th>Descripción</th>
@@ -143,6 +143,7 @@
                                 <th>Estado</th>
                                 <th>Nombre Foto</th>
                                 <th>Foto</th>
+                                <th>Acción</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -164,7 +165,7 @@
                                                  class="rounded shadow-sm" 
                                                  style="width: 60px; height: 60px; object-fit: cover;">
                                         </a>
-                                                                                <!-- Ventana flotante sin JS -->
+                                        <!-- Ventana flotante sin JS -->
                                         <div id="img-{{ b.id_foto }}" class="visor-css">
                                             <div class="visor-css-caja">
                                                 <div class="d-flex justify-content-between align-items-center mb-2">
@@ -182,7 +183,7 @@
                                 <td class="text-center">
 
                                     <!-- ENLACE DE EDICIÓN: Pasa el ID como parámetro GET (?editar=ID) -->
-                                    <a href="?editar={{ b.id_bien }}" class="btn btn-sm btn-warning rounded-pill px-3 shadow-sm">
+                                    <a href="?editar={{ b.id_bien }}" class="btn btn-sm btn-editar  rounded-pill px-3 shadow-sm">
                                         <i class="bi bi-pencil-square"></i> Editar
                                     </a>
 

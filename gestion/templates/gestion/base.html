@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %} Panel Principal - Inventario GRD{% endblock %}</title>
+    <title>{% block title %} Panel Principal - Inventario GRD {% endblock %}</title>
     <!-- Bootstrap 5 CSS Local -->
     <link href="{% static 'gestion/css/bootstrap.min.css' %}" rel="stylesheet">
     <!-- Bootstrap Icons CDN Oficial -->
@@ -19,10 +19,11 @@
         <!-- SIDEBAR IZQUIERDO -->
         <nav class="sidebar d-flex flex-column p-3 shadow">
             <div class="text-center py-3 mb-3 border-bottom border-secondary">
-                <h4 class="fw-bold text-white m-0">IGRD</h4>
-                <small class="text-success fw-semibold">Inventario Gestion de Redes de Datos</small>
+                <h1 class="fw-bold text-white m-0">IGRD</h1>
+                <h5 class="text-success fw-semibold">Inventario Gestion de Redes de Datos</h5>
+
             </div>
-            
+
             <ul class="nav nav-pills flex-column mb-auto">
                 <li class="nav-item">
                     <a href="{% url 'pagina_inicio' %}" class="nav-link active">
@@ -60,7 +61,7 @@
             
             <!-- Botón Cerrar Sesión -->
             <div class="d-grid">
-                <a href="{% url 'login' %}" class="btn btn-danger btn-sm text-white shadow-sm py-2">
+                <a href="{% url 'login' %}" class="btn btn-cerrar btn-sm text-white shadow-sm py-2">
                     <i class="bi bi-box-arrow-left me-1"></i> Cerrar Sesión
                 </a>
             </div>
@@ -70,9 +71,9 @@
         <div class="main-content-wrapper d-flex flex-column ">
             
             <!-- TOP NAVBAR SUPERIOR (Ocupa todo el ancho w-100) -->
-            <header class="navbar navbar-expand-lg navbar-light bg-white shadow-sm w-100 px-4 py-2">
-                <div class="container-fluid px-0 ">
-                    <span class="navbar-brand mb-0 h5 fw-bold text-dark">Panel de Control General</span>
+            <header class="navbar navbar-expand-lg panel-superior shadow-sm w-100 px-4 py-2">
+                <div class="container-fluid px-0 pl-3">
+                    <span class="navbar-brand mb-0 h5 fw-bold text-light">Panel de Control General</span>
                     
                     <!-- PERFIL DE USUARIO REAL EN LA PARTE SUPERIOR DERECHA -->
                     <div class="d-flex align-items-center ms-auto">

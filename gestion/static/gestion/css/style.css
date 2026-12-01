@@ -1,4 +1,4 @@
- /* Posicion de card del formulario de login (centrado) */
+        /* Posicion de card del formulario de login (centrado) */
         html, body {
         height: 100%;
         margin: 0;
@@ -20,6 +20,7 @@
             color: #FCBA02;
 
         }
+
         /* Boton Ingresar de la pagina login */
         .btn-sena {
             background-color: #39A900;
@@ -33,13 +34,52 @@
             color: white;
         }
 
+        /* Boton Crear */
+        .btn-crear {
+            background-color: #179fab;
+            border-color: #179fab;
+            color: white;
+        }
+
+        .btn-crear:hover {
+            background-color: #0a8090;
+            border-color: #0a8090;
+            color: white;
+        }
+
+        /* Boton Editar */
+        .btn-editar {
+            background-color: #2081d8;
+            border-color: #2081d8; 
+            color: white;
+        }
+
+        .btn-editar:hover {
+            background-color: #0d3b77;
+            border-color: #0d3b77;
+            color: white;
+        }
+
+        /* Boton Editar */
+        .btn-cerrar {
+            background-color: #ffb008;
+            border-color: #ffb008; 
+            color: white;
+        }
+
+        .btn-cerrar:hover {
+            background-color: #d78613;
+            border-color: #d78613;
+            color: white;
+        }
+
         /* gestion/static/gestion/css/style.css */
 
         /* Estructura del Sidebar Lateral */
         .sidebar {
             width: 260px;
             min-width: 260px;
-            background-color: #1b2838;
+            background-color: #122f49;
             min-height: 100vh;
             color: white;
         }
@@ -54,7 +94,7 @@
 
         .sidebar .nav-link:hover, 
         .sidebar .nav-link.active {
-            background-color: #39A900; /* Verde SENA */
+            background-color: #179fab; /* Verde SENA */
             color: white;
         }
 
@@ -118,4 +158,42 @@
             max-height: 75vh;
             width: auto;
             max-width: 100%;
+        }
+
+        /* PANEL DE CONTROL GENERAL*/
+        .panel-superior {
+            background-color: #15668f;
+        }
+
+
+        /*FONDO DE LOS CAMPOS DE LA TABLA LISTAR*/
+        .fondo-tabla-fila{
+            background-color: #8c65b0;
+            color:#ffffff
+        }
+
+        /*TITULO LISTAR*/
+        .texto-tabla-lista{
+            color:  #8c65b0;
+        }
+
+         /*TITULO CREAR*/       
+        .titulo-crear{
+            color:#179fab
+        }
+
+        /*TITULO EDITAR*/    
+        .titulo-editar{
+            color: #2081d8;
+        }
+
+        /*TITULO GESTION*/
+        .titulo-gestionar{
+            color:#122f49;
+        }
+
+        /*LINEA MENU*/
+        .linea-menu{
+            height:50%;
+            color: #122f49;
         }

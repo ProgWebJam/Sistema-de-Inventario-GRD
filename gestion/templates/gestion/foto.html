@@ -3,7 +3,7 @@
 {% block title %}Gestión de Fotos - Inventario GRD{% endblock %}
 
 
-{% block title2 %} Gestión de Fotos de los Bienes {% endblock %}
+{% block title2 %} <h2 class="titulo-gestionar"><b>GESTIÓN DE FOTOS</b></h2><hr/>{% endblock %}
 {% block description %} Registre las Fotos como computador , mesa , silla etc. {% endblock %}
 
 {% block content %}
@@ -34,9 +34,9 @@
                 <!-- TITULO DINAMICO-->
                 <h5 class="fw-bold mb-3 text-dark">
                     {% if foto_editar %}
-                        Editar Foto # {{ foto_editar.id_foto }}
+                        <h3 class="titulo-editar">Editar Foto # {{ foto_editar.id_foto }}</h3>
                     {% else %}
-                        Registrar Nueva Foto
+                        <h3 class="titulo-crear">Registrar Nueva Foto</h3>
                     {% endif %}
 
                 </h5>
@@ -65,9 +65,9 @@
                     <div class="d-flex justify-content-between gap-5">
                         {% if foto_editar %}
                         <a href="{% url 'gestionar_foto' %}" class="btn btn-secondary rounded-pill w-50 py-2">Cancelar</a>
-                        <button type="submit" class="btn btn-warning rounded-pill w-50 fw-semibold shadow-sm py-2 text-dark">Actualizar</button>
+                        <button type="submit" class="btn btn-editar rounded-pill w-50 fw-semibold shadow-sm py-2">Actualizar</button>
                         {% else %}
-                        <button type="submit" class="btn btn-sena rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Foto</button>
+                        <button type="submit" class="btn btn-crear rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Foto</button>
                         {% endif %}
                     </div>
                 </form>
@@ -79,14 +79,15 @@
     <div class="col-md-8">
         <div class="card shadow-sm border-0 rounded-4 p-3 bg-white">
             <div class="card-body">
-                <h5 class="fw-bold mb-3 text-dark">Fotos Registradas</h5>
+                <h3 class="fw-bold mb-3 texto-tabla-lista">Fotos Registradas</h3>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
-                        <thead class="table-light">
+                        <thead class="fondo-tabla-fila">
                             <tr>
                                 <th># ID</th>
                                 <th>Nombre de la Foto</th>
                                 <th>Foto</th>
+                                <th>Acción</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -121,7 +122,7 @@
                                 </td>
                                 <td class="text-center">
 
-                                    <a href="?editar={{ img.id_foto }}" class="btn btn-sm btn-warning rounded-pill px-3 shadow-sm">
+                                    <a href="?editar={{ img.id_foto }}" class="btn btn-sm btn-editar rounded-pill px-3 shadow-sm">
                                         <i class="bi bi-pencil-square"></i>Editar
                                     </a>
                                     <!-- Botón que abre la ventana flotante de confirmación -->

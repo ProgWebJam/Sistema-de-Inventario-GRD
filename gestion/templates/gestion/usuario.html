@@ -3,7 +3,7 @@
 {% block title %}Gestión de Usuarios - Inventario GRD{% endblock %}
 
 
-{% block title2 %} Gestión de Usuario de la Aplicación {% endblock %}
+{% block title2 %} <h2 class="titulo-gestionar"><b>GESTIÓN DE USUARIOS</b></h2><hr/>{% endblock %}
 {% block description %} Registre las Usuario con rol Cuentante, Invitado, Administrador etc. {% endblock %}
 
 {% block content %}
@@ -32,9 +32,9 @@
                 <!-- TITULO DINAMICO-->
                 <h5 class="fw-bold text-dark mb-3">
                     {% if usuario_editar %}
-                        Editar Usuario # {{ usuario_editar.id_usuario }}
+                        <h3 class="titulo-editar">Editar Usuario # {{ usuario_editar.id_usuario }}</h3>
                     {% else %}
-                        Registrar Nuevo Usuario
+                        <h3 class="titulo-crear">Registrar Nuevo Usuario</h3>
                     {% endif %}
 
                 </h5>
@@ -78,9 +78,9 @@
                         {% if usuario_editar %}
                             <!-- Botón para cancelar la edición y regresar al modo creación -->
                             <a href="{% url 'gestionar_usuario' %}" class="btn btn-secondary rounded-pill w-50 py-2">Cancelar</a>
-                            <button type="submit" class="btn btn-warning rounded-pill w-50 fw-semibold shadow-sm py-2 text-dark">Actualizar</button>
+                            <button type="submit" class="btn btn-editar rounded-pill w-50 fw-semibold shadow-sm py-2">Actualizar</button>
                         {% else %}
-                            <button type="submit" class="btn btn-sena rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Ubicación</button>
+                            <button type="submit" class="btn btn-crear rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Ubicación</button>
                         {% endif %}
                     </div> 
                 </form>
@@ -92,14 +92,15 @@
     <div class="col-md-8">
         <div class="card shadow-sm border-0 rounded-4 p-3 bg-white">
             <div class="card-body">
-                <h5 class="fw-bold mb-3 text-dark">Usuarios Registrados en el Sistema</h5>
+                <h3 class="fw-bold mb-3 texto-tabla-lista">Usuarios Registrados en el Sistema</h3>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
-                        <thead class="table-light">
+                        <thead class="fondo-tabla-fila">
                             <tr>
                                 <th># ID</th>
                                 <th>Nombre de Usuario</th>
                                 <th>Rol</th>
+                                <th>Acción</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -115,7 +116,7 @@
                                 <td class="text-center">
 
                                     <!-- ENLACE DE EDICIÓN: Pasa el ID como parámetro GET (?editar=ID) -->
-                                    <a href="?editar={{ u.id_usuario }}" class="btn btn-sm btn-warning rounded-pill px-3 shadow-sm">
+                                    <a href="?editar={{ u.id_usuario }}" class="btn btn-sm btn-editar rounded-pill px-3 shadow-sm">
                                         <i class="bi bi-pencil-square"></i> Editar
                                     </a>
 
