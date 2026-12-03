@@ -17,12 +17,12 @@
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
                                         <h6 class="text-uppercase fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Bienes Registrados</h6>
-                                        <h3 class="fw-bold mb-0">248</h3>
+                                        <h3 class="fw-bold mb-0">{{ total_bienes }} Bienes</h3>
                                     </div>
                                     <div class="fs-1 opacity-75"><i class="bi bi-box-seam"></i></div>
                                 </div>
                                 <div class="mt-3 pt-2 border-top border-light border-opacity-25">
-                                    <a href="#" class="text-white text-decoration-none small fw-semibold">Ver detalles <i class="bi bi-arrow-right"></i></a>
+                                    <a href="{% url 'gestionar_bienes' %}" class="text-white text-decoration-none small fw-semibold">Ver detalles <i class="bi bi-arrow-right"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -34,13 +34,13 @@
                             <div class="card-body d-flex flex-column justify-content-between p-4">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
-                                        <h6 class="text-uppercase fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Control de Usuarios</h6>
-                                        <h3 class="fw-bold mb-0">Gestionar</h3>
+                                        <h6 class="text-uppercase fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Cantidad de Usuarios Registrados</h6>
+                                        <h3 class="fw-bold mb-0">{{ total_usuarios }} Usuarios</h3>
                                     </div>
                                     <div class="fs-1 opacity-75"><i class="bi bi-people-fill"></i></div>
                                 </div>
                                 <div class="mt-3 pt-2 border-top border-light border-opacity-25">
-                                    <a href="{% url 'login' %}" class="text-white text-decoration-none small fw-semibold">Registrar nuevo <i class="bi bi-arrow-right"></i></a>
+                                    <a href="{% url 'gestionar_usuario' %}" class="text-white text-decoration-none small fw-semibold">Registrar nuevo <i class="bi bi-arrow-right"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -52,13 +52,13 @@
                             <div class="card-body d-flex flex-column justify-content-between p-4">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
-                                        <h6 class="text-uppercase fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Reportes de Stock</h6>
-                                        <h3 class="fw-bold mb-0">Exportar</h3>
+                                        <h6 class="text-uppercase fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Ubicacion de los Bienes</h6>
+                                        <h3 class="fw-bold mb-0">{{ total_ubicaciones }} Zonas</h3>
                                     </div>
                                     <div class="fs-1 opacity-75"><i class="bi bi-bar-chart-fill"></i></div>
                                 </div>
                                 <div class="mt-3 pt-2 border-top border-light border-opacity-25">
-                                    <a href="#" class="text-white text-decoration-none small fw-semibold">Ver informes <i class="bi bi-arrow-right"></i></a>
+                                    <a href="{% url 'gestionar_ubicacion' %}" class="text-white text-decoration-none small fw-semibold">Ver Ubicaciones <i class="bi bi-arrow-right"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -70,13 +70,13 @@
                             <div class="card-body d-flex flex-column justify-content-between p-4">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
-                                        <h6 class="text-uppercase fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Ubicaciones Taller</h6>
-                                        <h3 class="fw-bold mb-0">5 Zonas</h3>
+                                        <h6 class="text-uppercase fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Estados de los bienes</h6>
+                                        <h3 class="fw-bold mb-0">{{ total_estados }} Estados</h3>
                                     </div>
                                     <div class="fs-1 opacity-75"><i class="bi bi-geo-alt-fill"></i></div>
                                 </div>
                                 <div class="mt-3 pt-2 border-top border-dark border-opacity-25">
-                                    <a href="#" class="text-dark text-decoration-none small fw-semibold">Administrar <i class="bi bi-arrow-right"></i></a>
+                                    <a href="{% url 'gestionar_estado' %}" class="text-dark text-decoration-none small fw-semibold">Listar Esdtado<i class="bi bi-arrow-right"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -88,13 +88,13 @@
                             <div class="card-body d-flex flex-column justify-content-between p-4">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
-                                        <h6 class="text-uppercase fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Estados de Elementos</h6>
-                                        <h3 class="fw-bold mb-0">Activos</h3>
+                                        <h6 class="text-uppercase fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Fotos Ingresadas</h6>
+                                        <h3 class="fw-bold mb-0">{{ total_fotos }} Fotos</h3>
                                     </div>
                                     <div class="fs-1 opacity-75"><i class="bi bi-tag-fill"></i></div>
                                 </div>
                                 <div class="mt-3 pt-2 border-top border-light border-opacity-25">
-                                    <a href="#" class="text-white text-decoration-none small fw-semibold">Ver estados <i class="bi bi-arrow-right"></i></a>
+                                    <a href="{% url 'gestionar_foto' %}" class="text-white text-decoration-none small fw-semibold">Ver Fotos <i class="bi bi-arrow-right"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -106,17 +106,77 @@
                             <div class="card-body d-flex flex-column justify-content-between p-4">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
-                                        <h6 class="text-uppercase fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Archivos y Fotos</h6>
-                                        <h3 class="fw-bold mb-0">Galería</h3>
+                                        
+                                        <h6 class="text-uppercase fw-semibold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Distribución de Bienes por Estado</h6>
+
+                                        <h3 class="fw-bold mb-0">
+                                            {% for est in bienes_por_estado %}
+                                                <div class="mb-3">
+                                                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                                        <span>{{ est.nombre_estado }}</span>
+                                                        <span>{{ est.cantidad }} / {{ total_bienes }}</span>
+                                                    </div>
+                                                </div>
+                                            {% empty %}
+                                                <p class="text-muted small mb-0">No hay estados registrados.</p>
+                                            {% endfor %}
+                                        </h3>
+
                                     </div>
                                     <div class="fs-1 opacity-75"><i class="bi bi-images"></i></div>
-                                </div>
-                                <div class="mt-3 pt-2 border-top border-light border-opacity-25">
-                                    <a href="#" class="text-white text-decoration-none small fw-semibold">Examinar <i class="bi bi-arrow-right"></i></a>
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    <!-- Bienes por Estado 
+                    <div class="row g-4 mt-2">
+                        
+                        <div class="col-12 col-lg-6">
+                            <div class="card shadow-sm border-0 rounded-4 p-4 bg-white h-100">
+                                <h5 class="fw-bold text-dark mb-3">Distribución de Bienes por Estado</h5>
+                                {% for est in bienes_por_estado %}
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                            <span>{{ est.nombre_estado }}</span>
+                                            <span>{{ est.cantidad }} / {{ total_bienes }}</span>
+                                        </div>
+                                        <div class="progress" style="height: 10px;">
+                                            <div class="progress-bar bg-info"
+                                                role="progressbar"
+                                                style="width: {% if total_bienes > 0 %}{% widthratio est.cantidad total_bienes 100 %}{% else %}0{% endif %}%;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                    <p class="text-muted small mb-0">No hay estados registrados.</p>
+                                {% endfor %}
+                            </div>
+                        </div>-->
+
+                        <!-- Bienes por Ubicación 
+                        <div class="col-12 col-lg-6">
+                            <div class="card shadow-sm border-0 rounded-4 p-4 bg-white h-100">
+                                <h5 class="fw-bold text-dark mb-3">Inventario por Ubicación / Taller</h5>
+                                {% for ubi in bienes_por_ubicacion %}
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                            <span>{{ ubi.nombre_ubicacion }}</span>
+                                            <span>{{ ubi.cantidad }} equipos</span>
+                                        </div>
+                                        <div class="progress" style="height: 10px;">
+                                            <div class="progress-bar bg-success"
+                                                role="progressbar"
+                                                style="width: {% if total_bienes > 0 %}{% widthratio ubi.cantidad total_bienes 100 %}{% else %}0{% endif %}%;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                    <p class="text-muted small mb-0">No hay ubicaciones registradas.</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>-->                   
 
                 </div>
 {% endblock %}

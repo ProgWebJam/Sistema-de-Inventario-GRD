@@ -3,6 +3,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import Usuario, Ubicacion, Estado, Foto, Bien
 from django.db import IntegrityError
 from django.db.models.deletion import ProtectedError
+from django.db.models import Count
+from django.shortcuts import render
 
 # FUNCIO DE LOGEO.
 def login_view(request):
@@ -215,9 +217,31 @@ def pagina_inicio(request):
     nombre_usuario = request.session.get('nombre_usuario','Usuario')
     rol_usuario = request.session.get('rol','Invitado')
 
+    # Conteos totales reales de cada tabla
+    total_bienes = Bien.objects.count()
+    total_usuarios = Usuario.objects.count()
+    total_ubicaciones = Ubicacion.objects.count()
+    total_estados = Estado.objects.count()
+    total_fotos = Foto.objects.count()
+
+    # Estadísticas agrupadas (ej. cuántos bienes hay por cada estado y por cada ubicación)
+    bienes_por_estado = (
+        Estado.objects.annotate(cantidad=Count('bien')).order_by('-cantidad')
+    )
+    bienes_por_ubicacion = (
+        Ubicacion.objects.annotate(cantidad=Count('bien')).order_by('-cantidad')
+    )
+
     context = {
         'nombre_usuario' : nombre_usuario,
-        'rol_usuario' : rol_usuario
+        'rol_usuario' : rol_usuario,
+        'total_bienes': total_bienes,
+        'total_usuarios': total_usuarios,
+        'total_ubicaciones': total_ubicaciones,
+        'total_estados': total_estados,
+        'total_fotos': total_fotos,
+        'bienes_por_estado': bienes_por_estado,
+        'bienes_por_ubicacion': bienes_por_ubicacion,
     }
     return render(request,'gestion/pagina_inicio.html',context)
 
