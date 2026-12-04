@@ -1,10 +1,10 @@
 from django.urls import path
 from . import views
-from .views import login_view, pagina_inicio, gestionar_ubicacion, gestionar_estado, gestionar_foto, gestionar_usuario, gestionar_bienes #, lista_bienes
+from .views import login_view, pagina_inicio, gestionar_ubicacion, gestionar_estado, gestionar_foto, gestionar_usuario, gestionar_bienes, cerrar_sesion
 
 urlpatterns = [
     path('',login_view, name='login'),
-    #path('registro/',crear_usuario_publico,name='crear_usuario_publico'),
+    path('cerrar-sesion/',views.cerrar_sesion,name='cerrar_sesion'),
     path('inicio/',pagina_inicio,name='pagina_inicio'),
     path('ubicacion/', views.gestionar_ubicacion, name='gestionar_ubicacion'),
     path('estado/', views.gestionar_estado, name='gestionar_estado'),

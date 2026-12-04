@@ -5,6 +5,9 @@ from django.db import IntegrityError
 from django.db.models.deletion import ProtectedError
 from django.db.models import Count
 from django.shortcuts import render
+from django.contrib.auth import logout
+from functools import wraps
+from django.views.decorators.cache import never_cache
 
 # FUNCIO DE LOGEO.
 def login_view(request):
@@ -20,6 +23,7 @@ def login_view(request):
             usuario_db = Usuario.objects.get(nombre_usuario=nombre_ingreso)
             if usuario_db.password == password_ingreso:
             # 1. Guardamos el usuario y rol real en la sesión de Django
+                request.session['usuario_id'] = usuario_db.pk
                 request.session['nombre_usuario'] = usuario_db.nombre_usuario
                 request.session['rol'] = usuario_db.rol
                 return redirect('pagina_inicio')
@@ -29,6 +33,23 @@ def login_view(request):
             error = "El usuario no esta registrado en el sistema."        
 
     return render(request, 'gestion/login.html',{'error': error})
+
+def cerrar_sesion(request):
+    # Cierra sesión si usas auth de Django
+    logout(request)
+    # Elimina todas las variables y el ID de sesión en el servidor
+    request.session.flush()
+    # Cambia 'login' por el name de tu ruta de inicio de sesión
+    return redirect('login')
+
+def sesion_requerida(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        # Si usas auth de Django: if not request.user.is_authenticated:
+        if not request.session.get('usuario_id'):
+            return redirect('login')
+        return view_func(request, *args, **kwargs)
+    return wrapper    
 
 #FUNCION CREAR USUARIO
 """ def crear_usuario(request):
@@ -96,6 +117,8 @@ def _validar_password_usuario(password):
     context = {'error': error, 'success': success}
     return render(request, 'gestion/crear_usuario.html', context) """
 
+@never_cache
+@sesion_requerida
 # 3. VISTA 2: La gestión interna (Dentro del Dashboard, con tabla y sidebar)
 def gestionar_usuario(request):
     # Reutilizamos la misma lógica de creación si envían el formulario
@@ -104,6 +127,7 @@ def gestionar_usuario(request):
     error = None
     success = None
     usuario_editar = None
+    error_restriccion = None
 
     editar_id = request.GET.get('editar')
 
@@ -119,19 +143,19 @@ def gestionar_usuario(request):
                 usuario_eliminar = get_object_or_404(Usuario, pk=eliminar_id)
 
                 #RESTRICCION ELIMINAR USUARIO ACTUAL#
-                session_id = (
+                sesion_id = (
                     request.session.get('id_usuario')
                     or request.session.get('usuario_id')
                 )
                 sesion_nombre = request.session.get('nombre_usuario')
 
                 el_mismo_usuario = (
-                    (session_id is not None and str(usuario_eliminar.pk) == str(sesion_id))
+                    (sesion_id is not None and str(usuario_eliminar.pk) == str(sesion_id))
                     or (sesion_nombre and usuario_eliminar.nombre_usuario == sesion_nombre)
                 )
 
                 if el_mismo_usuario:
-                    error = "No se puede eliminar el usuario que tiene la sesion activa."
+                    error_restriccion = ("No se puede eliminar el usuario que tiene la sesion activa.")
                 else:
                     usuario_eliminar.delete()
                     success = "¡Usuario eliminado con éxito!"
@@ -140,7 +164,7 @@ def gestionar_usuario(request):
                         usuario_editar = None
 
             except (ProtectedError, IntegrityError):
-                error = "No se puede eliminar este Usuario porque tiene registros asociados en la base de datos."
+                error_restriccion = ("No se puede eliminar este Usuario porque tiene registros asociados en la base de datos.")
             except Exception as e:
                 error = f"Error técnico al eliminar el bien: {e}"
 
@@ -206,11 +230,13 @@ def gestionar_usuario(request):
         'error': error,
         'success': success,
         'nombre_usuario': request.session.get('nombre_usuario', 'Usuario'),
-        'rol_usuario': request.session.get('rol','Invitado')
+        'rol_usuario': request.session.get('rol','Invitado'),
+        'error_restriccion': error_restriccion,
     }
     return render(request,'gestion/usuario.html', context)
 
-
+@never_cache
+@sesion_requerida
 #FUNCION PAGINA DE INICIO
 def pagina_inicio(request):
     # 2. Recuperamos los datos de la sesión (si no hay sesión, muestra valores por defecto)
@@ -228,6 +254,7 @@ def pagina_inicio(request):
     bienes_por_estado = (
         Estado.objects.annotate(cantidad=Count('bien')).order_by('-cantidad')
     )
+
     bienes_por_ubicacion = (
         Ubicacion.objects.annotate(cantidad=Count('bien')).order_by('-cantidad')
     )
@@ -245,12 +272,16 @@ def pagina_inicio(request):
     }
     return render(request,'gestion/pagina_inicio.html',context)
 
+@never_cache
+@sesion_requerida
 #FUNCION UBICACION
 def gestionar_ubicacion(request):
     error = None
     success = None
     # Variable clave para saber si estamos editando
     ubicacion_editar = None
+    error_restriccion = None
+    
 
     # 1. Si la URL trae un 'editar_id', cargamos el objeto específico
     editar_id = request.GET.get('editar')
@@ -270,7 +301,7 @@ def gestionar_ubicacion(request):
                 if ubicacion_editar and str(ubicacion_editar.pk) == str(eliminar_id):
                     ubicacion_editar = None
             except (ProtectedError, IntegrityError):
-                error = "No se puede eliminar este bien porque tiene registro asociado en la base de datos."  
+                error_restriccion = ("No se puede eliminar este bien porque tiene registro asociado en la base de datos.")
             except Exception as e:
                 error = f"Error técnico al eliminar el bien: {e}"      
         else:
@@ -308,15 +339,20 @@ def gestionar_ubicacion(request):
         'error': error,
         'success': success,
         'nombre_usuario': request.session.get('nombre_usuario', 'Usuario'),
-        'rol_usuario': request.session.get('rol', 'Invitado') 
+        'rol_usuario': request.session.get('rol', 'Invitado'),
+        'error_restriccion': error_restriccion,
     }
     return render(request,'gestion/ubicacion.html', context)
 
+@never_cache
+@sesion_requerida
 #FUNCION ESTADO
 def gestionar_estado(request):
     error = None
     success = None
     estado_editar = None # Variable clave para saber si estamos editando
+    #Error Restriccin estado usado
+    error_restriccion = None
 
     edit_id = request.GET.get('editar')
 
@@ -329,12 +365,17 @@ def gestionar_estado(request):
         if eliminar_id:
             try:
                 estado_eliminar = get_object_or_404(Estado, pk=eliminar_id)
+            
                 estado_eliminar.delete()
+
                 success = "¡Estado eliminado con éxito!"
+
                 if estado_editar and str(estado_editar.pk) == str(eliminar_id):
                     estado_editar = None
+
             except (ProtectedError, IntegrityError):
-                error = "No se puede eliminar este  porque tiene registros asociado en la base de datos."
+                error_restriccion = ("No se puede eliminar este  porque tiene registros asociado en la base de datos.")
+
             except Exception as e:
                 error = f"Error técnico al eliminar el estado: {e}" 
 
@@ -370,16 +411,20 @@ def gestionar_estado(request):
         'error': error,
         'success': success,
         'nombre_usaurio': request.session.get('nombre_usuario', 'Usuario'),
-        'rol_usuario': request.session.get('rol','Invitado')
+        'rol_usuario': request.session.get('rol','Invitado'),
+        'error_restriccion': error_restriccion,
     }
     return render(request, 'gestion/estado.html', context)
 
+@never_cache
+@sesion_requerida
 #FUNCION FOTO
 def gestionar_foto(request):
     error = None
     success = None
     # Variable clave para saber si estamos editando
     foto_editar = None
+    error_restriccion = None
 
     # 1. Si la URL trae un 'editar_id', cargamos el objeto específico
     editar_id = request.GET.get('editar')
@@ -393,17 +438,22 @@ def gestionar_foto(request):
         if eliminar_id:
             try:
                 foto_eliminar = get_object_or_404(Foto, pk=eliminar_id)
+                archivo_a_borrar = foto_eliminar.archivo
+
+                foto_eliminar.delete()
 
                 # Elimina el archivo físico en media/fotos_bienes/ si existe
                 if foto_eliminar.archivo:
                     foto_eliminar.archivo.delete(save=False)
 
-                foto_eliminar.delete()
+
                 success = "¡Foto eliminado con éxito!"
+
                 if foto_editar and str(foto_editar) == str(eliminar_id):
                     foto_editar = None
+
             except (ProtectedError, IntegrityError):
-                error = "No se puede eliminar este estado porque tiene registros asociados en la base de datos."
+                error_restriccion = ("No se puede eliminar este estado porque tiene registros asociados en la base de datos.")
             except Exception as e:
                 error = f"Error técnico al eliminar el bien: {e}"
 
@@ -442,10 +492,14 @@ def gestionar_foto(request):
         'error': error,
         'success': success,
         'nombre_usuario': request.session.get('nombre_usuario','Usuario'),
-        'rol_usuario': request.session.get('rol','Invitado')
+        'rol_usuario': request.session.get('rol','Invitado'),
+        'error_restriccion': error_restriccion,
     }
     return render(request, 'gestion/foto.html', context)
 
+@never_cache
+@sesion_requerida
+#FUNCION BIENES
 def gestionar_bienes(request):
     error = None
     success = None
