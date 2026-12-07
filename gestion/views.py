@@ -10,6 +10,19 @@ from functools import wraps
 from django.views.decorators.cache import never_cache
 from django.contrib.auth.hashers import make_password, check_password
 
+#ROLES DE USUARIO
+def _obtener_rol_actual(request):
+    return (request.session.get('rol') or '').strip()
+
+def _es_admin(request):
+    return _obtener_rol_actual(request) == 'Administrador'
+
+def _es_invitado(request):
+    return _obtener_rol_actual(request) == 'Invitado'
+
+def _es_cuentante(request):
+    return _obtener_rol_actual(request) == 'Cuentante'
+
 # FUNCIO DE LOGEO.
 def login_view(request):
     #Declarar variale
@@ -143,96 +156,101 @@ def gestionar_usuario(request):
 
     editar_id = request.GET.get('editar')
 
-    if editar_id:
-        usuario_editar = get_object_or_404(Usuario, pk=editar_id)
+    if (_es_invitado(request) or _es_cuentante(request)) and (request.method == 'POST' or request.GET.get('editar')): #ROL INVITADO / CUENTANTE
+        error = "Tu rol de Invitado solo permite consultar y listar registro." #ROL INVITADO / CUENTANTE
 
-    if request.method == 'POST':
-        eliminar_id = (request.POST.get('eliminar_id') or '').strip()
+    else:
 
-        # MODO ELIMINAR
-        if eliminar_id:
-            try:
-                usuario_eliminar = get_object_or_404(Usuario, pk=eliminar_id)
+        if editar_id:
+            usuario_editar = get_object_or_404(Usuario, pk=editar_id)
 
-                #RESTRICCION ELIMINAR USUARIO ACTUAL#
-                sesion_id = (
-                    request.session.get('id_usuario')
-                    or request.session.get('usuario_id')
-                )
-                sesion_nombre = request.session.get('nombre_usuario')
+        if request.method == 'POST':
+            eliminar_id = (request.POST.get('eliminar_id') or '').strip()
 
-                el_mismo_usuario = (
-                    (sesion_id is not None and str(usuario_eliminar.pk) == str(sesion_id))
-                    or (sesion_nombre and usuario_eliminar.nombre_usuario == sesion_nombre)
-                )
+            # MODO ELIMINAR
+            if eliminar_id:
+                try:
+                    usuario_eliminar = get_object_or_404(Usuario, pk=eliminar_id)
 
-                if el_mismo_usuario:
-                    error_restriccion = ("No se puede eliminar el usuario que tiene la sesion activa.")
-                else:
-                    usuario_eliminar.delete()
-                    success = "¡Usuario eliminado con éxito!"
+                    #RESTRICCION ELIMINAR USUARIO ACTUAL#
+                    sesion_id = (
+                        request.session.get('id_usuario')
+                        or request.session.get('usuario_id')
+                    )
+                    sesion_nombre = request.session.get('nombre_usuario')
 
-                    if usuario_editar and str(usuario_editar.pk) == str(eliminar_id):
-                        usuario_editar = None
+                    el_mismo_usuario = (
+                        (sesion_id is not None and str(usuario_eliminar.pk) == str(sesion_id))
+                        or (sesion_nombre and usuario_eliminar.nombre_usuario == sesion_nombre)
+                    )
 
-            except (ProtectedError, IntegrityError):
-                error_restriccion = ("No se puede eliminar este Usuario porque tiene registros asociados en la base de datos.")
-            except Exception as e:
-                error = f"Error técnico al eliminar el bien: {e}"
+                    if el_mismo_usuario:
+                        error_restriccion = ("No se puede eliminar el usuario que tiene la sesion activa.")
+                    else:
+                        usuario_eliminar.delete()
+                        success = "¡Usuario eliminado con éxito!"
 
-        # MODO EDITAR Y MODO CREAR        
-        else:
-            nombre = (request.POST.get('nombre_usuario') or '').strip()
-            password = request.POST.get('password') or ''
-            rol = request.POST.get('rol')
-            id_registro = request.POST.get('id_usuario')
+                        if usuario_editar and str(usuario_editar.pk) == str(eliminar_id):
+                            usuario_editar = None
 
-            try:
-                #MODO EDITAR
-                if id_registro:
-                    usuario_obj = get_object_or_404(Usuario, pk=id_registro)
+                except (ProtectedError, IntegrityError):
+                    error_restriccion = ("No se puede eliminar este Usuario porque tiene registros asociados en la base de datos.")
+                except Exception as e:
+                    error = f"Error técnico al eliminar el bien: {e}"
 
-                    if Usuario.objects.filter(nombre_usuario=nombre).exclude(pk=usuario_obj.pk).exists():
-                        error = "El nombre de usuario ya se encuentra registrado."
-                    elif password:
-                        error_pwd = _validar_password_usuario(password)
-                        if error_pwd:
-                            error = error_pwd
+            # MODO EDITAR Y MODO CREAR        
+            else:
+                nombre = (request.POST.get('nombre_usuario') or '').strip()
+                password = request.POST.get('password') or ''
+                rol = request.POST.get('rol')
+                id_registro = request.POST.get('id_usuario')
+
+                try:
+                    #MODO EDITAR
+                    if id_registro:
+                        usuario_obj = get_object_or_404(Usuario, pk=id_registro)
+
+                        if Usuario.objects.filter(nombre_usuario=nombre).exclude(pk=usuario_obj.pk).exists():
+                            error = "El nombre de usuario ya se encuentra registrado."
+                        elif password:
+                            error_pwd = _validar_password_usuario(password)
+                            if error_pwd:
+                                error = error_pwd
+                            else:
+                                usuario_obj.nombre_usuario = nombre
+                                usuario_obj.rol = rol
+                                #CONTRASEÑA HASH
+                                usuario_obj.password = make_password(password)
+                                usuario_obj.save()
+                                success = "¡Usuario actualizado con éxito!"
+                                usuario_editar = None
                         else:
+                            # Si no se escribe nueva contraseña al editar, se mantiene la actual
                             usuario_obj.nombre_usuario = nombre
                             usuario_obj.rol = rol
-                            #CONTRASEÑA HASH
-                            usuario_obj.password = make_password(password)
                             usuario_obj.save()
                             success = "¡Usuario actualizado con éxito!"
                             usuario_editar = None
-                    else:
-                        # Si no se escribe nueva contraseña al editar, se mantiene la actual
-                        usuario_obj.nombre_usuario = nombre
-                        usuario_obj.rol = rol
-                        usuario_obj.save()
-                        success = "¡Usuario actualizado con éxito!"
-                        usuario_editar = None
 
-                #MODO CREAR
-                else:
-                    if Usuario.objects.filter(nombre_usuario=nombre).exists():
-                        error = "El nombre de usuario ya se encuentra registrado."
+                    #MODO CREAR
                     else:
-                        error_pwd = _validar_password_usuario(password)
-                        if error_pwd:
-                            error = error_pwd
+                        if Usuario.objects.filter(nombre_usuario=nombre).exists():
+                            error = "El nombre de usuario ya se encuentra registrado."
                         else:
-                            Usuario.objects.create(
-                                nombre_usuario=nombre,
-                                password=make_password(password),
-                                rol=rol
-                            )
-                            success = "¡Usuario creado con éxito!"
+                            error_pwd = _validar_password_usuario(password)
+                            if error_pwd:
+                                error = error_pwd
+                            else:
+                                Usuario.objects.create(
+                                    nombre_usuario=nombre,
+                                    password=make_password(password),
+                                    rol=rol
+                                )
+                                success = "¡Usuario creado con éxito!"
 
-            except Exception as e:
-                #error = "Error: El nombre de usuario ya existe o los datos son invalido. "
-                error = f"Error técnico de BD: {e}" 
+                except Exception as e:
+                    #error = "Error: El nombre de usuario ya existe o los datos son invalido. "
+                    error = f"Error técnico de BD: {e}" 
 
     # Consultamos todos los usuarios para la tabla resumen
     usuarios = Usuario.objects.all()
@@ -245,6 +263,10 @@ def gestionar_usuario(request):
         'nombre_usuario': request.session.get('nombre_usuario', 'Usuario'),
         'rol_usuario': request.session.get('rol','Invitado'),
         'error_restriccion': error_restriccion,
+        'es_admin': _es_admin(request), #ROLES USUARIOS 
+        'es_invitado': _es_invitado(request), #ROLES USUARIOS
+        'es_cuentante': _es_cuentante(request), #ROLES USUARIOS
+        'puede_gestionar_usuario': _es_admin(request), #ROLES USUARIOS
     }
     return render(request,'gestion/usuario.html', context)
 

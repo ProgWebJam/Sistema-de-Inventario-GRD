@@ -25,76 +25,81 @@
 
 <div class="row g-4">
     <!-- Columna Izquierda: Formulario de Registro -->
-    <div class="col-md-4">
-        <div class="card shadow-sm border-0 rounded-4 p-3 border-top border-warning border-4 bg-white">
-            <div class="card-body">
-
-                <!-- TITULO DINAMICO-->
-                <h5 class="fw-bold text-dark mb-3">
-                    {% if usuario_editar %}
-                        <h3 class="titulo-editar">Editar Usuario # {{ usuario_editar.id_usuario }}</h3>
-                    {% else %}
-                        <h3 class="titulo-crear">Registrar Nuevo Usuario</h3>
-                    {% endif %}
-
-                </h5>
+    {% if puede_gestionar_usuario %}<!--#ROL INVITADO / CUENTANTE -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 p-3 border-top border-warning border-4 bg-white">
+                <div class="card-body">
 
 
-                <form method="POST">
-                    {% csrf_token %}
-
-                    {% if usuario_editar %}
-                        <input type="hidden" name="id_usuario" value="{{ usuario_editar.pk }}">
-                    {% endif %}
-                    
-                    <div class="form-floating mb-3">
-                        <input type="text" class="form-control rounded-3" id="nombre_usuario" name="nombre_usuario"
-                        value="{% if usuario_editar %} {{ usuario_editar.nombre_usuario }} {% endif %}"
-                        placeholder="Ej. jhon_sena" required>
-                        <label for="nombre_usuario">Nombre de Usuario *</label>
-                    </div>
-
-                    <div class="form-floating mb-3">
-                        <input type="password" class="form-control rounded-3" id="password" name="password"
-                        {% if not usuario_editar %} required {% endif %}
-                        placeholder="Contraseña">
-                        <label for="password" class="form-label">
-                            Contraseña * {% if usuario_editar %} (Deja en blanco para conservar la contraseña  actual) {% else %} * {% endif %}
-                        </label>
-                        <div class="form-text px-1" style="font-size: 11px;">Mín. 8 caracteres, mayúscula, minúscula y carácter especial.</div>
-                    </div>
-
-                    <div class="form-floating mb-4">
-                        <select class="form-select rounded-3" id="rol" name="rol" required>
-                            <option value="" selected disabled>Seleccione un rol...</option>
-                            <option value="Administrador" {% if usuario_editar and usuario_editar.rol == "Administrador" %} selected {% endif %}>Administrador</option>
-                            <option value="Invitado" {% if usuario_editar and usuario_editar.rol == "Invitado" %} selected {% endif %}>Invitado</option>
-                            <option value="Cuentante" {% if usuario_editar and usuario_editar.rol == "Cuentante" %} selected {% endif %}>Cuentante</option>
-                        </select>
-                        <label for="rol">Rol en el Sistema *</label>
-                    </div>
-
-                    <div class="d-flex justify-content-between gap-5">
+                    <!-- TITULO DINAMICO-->
+                    <h5 class="fw-bold text-dark mb-3">
                         {% if usuario_editar %}
-                            <!-- Botón para cancelar la edición y regresar al modo creación -->
-                            <a href="{% url 'gestionar_usuario' %}" class="btn btn-secondary rounded-pill w-50 py-2">Cancelar</a>
-                            <button type="submit" class="btn btn-editar rounded-pill w-50 fw-semibold shadow-sm py-2">Actualizar</button>
+                            <h3 class="titulo-editar">Editar Usuario # {{ usuario_editar.id_usuario }}</h3>
                         {% else %}
-                            <button type="submit" class="btn btn-crear rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Ubicación</button>
+                            <h3 class="titulo-crear">Registrar Nuevo Usuario</h3>
                         {% endif %}
-                    </div> 
-                </form>
+
+                    </h5>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+
+                        {% if usuario_editar %}
+                            <input type="hidden" name="id_usuario" value="{{ usuario_editar.pk }}">
+                        {% endif %}
+                        
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control rounded-3" id="nombre_usuario" name="nombre_usuario"
+                            value="{% if usuario_editar %} {{ usuario_editar.nombre_usuario }} {% endif %}"
+                            placeholder="Ej. jhon_sena" required>
+                            <label for="nombre_usuario">Nombre de Usuario *</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="password" class="form-control rounded-3" id="password" name="password"
+                            {% if not usuario_editar %} required {% endif %}
+                            placeholder="Contraseña">
+                            <label for="password" class="form-label">
+                                Contraseña * {% if usuario_editar %} (Deja en blanco para conservar la contraseña  actual) {% else %} * {% endif %}
+                            </label>
+                            <div class="form-text px-1" style="font-size: 11px;">Mín. 8 caracteres, mayúscula, minúscula y carácter especial.</div>
+                        </div>
+
+                        <div class="form-floating mb-4">
+                            <select class="form-select rounded-3" id="rol" name="rol" required>
+                                <option value="" selected disabled>Seleccione un rol...</option>
+                                <option value="Administrador" {% if usuario_editar and usuario_editar.rol == "Administrador" %} selected {% endif %}>Administrador</option>
+                                <option value="Invitado" {% if usuario_editar and usuario_editar.rol == "Invitado" %} selected {% endif %}>Invitado</option>
+                                <option value="Cuentante" {% if usuario_editar and usuario_editar.rol == "Cuentante" %} selected {% endif %}>Cuentante</option>
+                            </select>
+                            <label for="rol">Rol en el Sistema *</label>
+                        </div>
+
+                        <div class="d-flex justify-content-between gap-5">
+                            {% if usuario_editar %}
+                                <!-- Botón para cancelar la edición y regresar al modo creación -->
+                                <a href="{% url 'gestionar_usuario' %}" class="btn btn-secondary rounded-pill w-50 py-2">Cancelar</a>
+                                <button type="submit" class="btn btn-editar rounded-pill w-50 fw-semibold shadow-sm py-2">Actualizar</button>
+                            {% else %}
+                                <button type="submit" class="btn btn-crear rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Ubicación</button>
+                            {% endif %}
+                        </div> 
+                    </form>
+                </div>
             </div>
         </div>
-    </div>
-
-    <!-- Columna Derecha: Tabla de Usuarios Registrados -->
-    <div class="col-md-8">
+    {% endif %}<!--#ROL INVITADO / CUENTANTE -->
+    
+    <div class="{% if puede_gestionar_usuario %}col-md-8{% else %}col-md-12{% endif %}"><!--#ROL INVITADO / CUENTANTE -->
+        <!-- Columna Derecha: Tabla de Usuarios Registrados 
+        <div class="col-md-8">-->
         <div class="card shadow-sm border-0 rounded-4 p-3 bg-white">
             <div class="card-body">
                 <h3 class="fw-bold mb-3 texto-tabla-lista">Usuarios Registrados en el Sistema</h3>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
+
                         <thead class="fondo-tabla-fila">
                             <tr>
                                 <th># ID</th>
@@ -114,8 +119,9 @@
                                         {{ u.rol }}
                                     </span>
                                 </td>
-                                <td class="text-center">
 
+                                <td class="text-center">
+                                {% if puede_gestionar_usuario %}
                                     <!-- ENLACE DE EDICIÓN: Pasa el ID como parámetro GET (?editar=ID) -->
                                     <a href="?editar={{ u.id_usuario }}" class="btn btn-sm btn-editar rounded-pill px-3 shadow-sm">
                                         <i class="bi bi-pencil-square"></i> Editar
@@ -126,6 +132,7 @@
                                        title="Eliminar">
                                         <i class="bi bi-trash"></i> Eliminar
                                     </a>
+                                {% endif %}
 
                                 {% if not error_restriccion %}
                                     <!-- Ventana flotante de confirmación estilo Bootstrap -->
@@ -159,7 +166,7 @@
                                         </div>
                                     </div>
                                 {% endif %}
-                                </td>   
+                                </td>
                             </tr>
                             {% empty %}
                             <tr>
@@ -167,11 +174,12 @@
                             </tr>
                         {% endfor %}
                         </tbody>
+                        
                     </table>
                 </div>
             </div>
         </div>
-    </div>
+    </div><!--#ROL INVITADO / CUENTANTE -->
 </div>
 
 {% if error_restriccion %}
