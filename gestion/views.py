@@ -8,6 +8,7 @@ from django.shortcuts import render
 from django.contrib.auth import logout
 from functools import wraps
 from django.views.decorators.cache import never_cache
+from django.contrib.auth.hashers import make_password, check_password
 
 # FUNCIO DE LOGEO.
 def login_view(request):
@@ -21,7 +22,18 @@ def login_view(request):
 
         try:
             usuario_db = Usuario.objects.get(nombre_usuario=nombre_ingreso)
-            if usuario_db.password == password_ingreso:
+
+            # 1. Verifica contra contraseña hasheada
+            password_valida = check_password(password_ingreso, usuario_db.password)
+
+            # 2. Compatibilidad temporal para usuarios antiguos en texto plano:
+            # si coincide en texto plano, se migra automáticamente a hash al entrar
+            if not password_valida and usuario_db.password == password_ingreso:
+                usuario_db.password = make_password(password_ingreso)
+                usuario_db.save(update_fields=['password'])
+                password_valida = True
+
+            if password_valida:
             # 1. Guardamos el usuario y rol real en la sesión de Django
                 request.session['usuario_id'] = usuario_db.pk
                 request.session['nombre_usuario'] = usuario_db.nombre_usuario
@@ -189,7 +201,8 @@ def gestionar_usuario(request):
                         else:
                             usuario_obj.nombre_usuario = nombre
                             usuario_obj.rol = rol
-                            usuario_obj.password = password
+                            #CONTRASEÑA HASH
+                            usuario_obj.password = make_password(password)
                             usuario_obj.save()
                             success = "¡Usuario actualizado con éxito!"
                             usuario_editar = None
@@ -212,7 +225,7 @@ def gestionar_usuario(request):
                         else:
                             Usuario.objects.create(
                                 nombre_usuario=nombre,
-                                password=password,
+                                password=make_password(password),
                                 rol=rol
                             )
                             success = "¡Usuario creado con éxito!"
