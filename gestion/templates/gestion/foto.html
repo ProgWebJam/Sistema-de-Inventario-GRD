@@ -27,56 +27,58 @@
 
 <div class="row g-4">
     <!-- Formulario de Registro -->
-    <div class="col-md-4">
-        <div class="card shadow-sm border-0 rounded-4 p-3 bg-white">
-            <div class="card-body">
+    {% if puede_gestionar_usuario %}<!--#ROL INVITADO / CUENTANTE -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 p-3 bg-white">
+                <div class="card-body">
 
-                <!-- TITULO DINAMICO-->
-                <h5 class="fw-bold mb-3 text-dark">
-                    {% if foto_editar %}
-                        <h3 class="titulo-editar">Editar Foto # {{ foto_editar.id_foto }}</h3>
-                    {% else %}
-                        <h3 class="titulo-crear">Registrar Nueva Foto</h3>
-                    {% endif %}
-
-                </h5>
-
-                <form method="POST" enctype="multipart/form-data">
-                    {% csrf_token %}
-
-                    {% if foto_editar %}
-                        <input type="hidden" name="id_foto" value="{{ foto_editar.id_foto }}">
-                        
-                    {% endif %}
-                    
-                    
-                    <div class="form-floating mb-3">
-                        <input type="text" class="form-control rounded-3" id="nombre_foto" name="nombre_foto"
-                        value="{% if foto_editar %} {{ foto_editar.nombre_foto }} {% endif %}"
-                        placeholder="Nombre de la Foto" required>
-                        <label for="nombre_foto">Nombre de la Foto *</label>
-                    </div>
-                    <div class="mb-3">
-                        <label for="archivo_imagen" class="form-label small fw-semibold text-muted">Adjuntar Archivo de Imagen *</label>
-                        <input type="file" class="form-control rounded-3" id="archivo_imagen" name="archivo_imagen" 
-                        value="{% if foto_editar %} {{ foto_editar.archivo_imagen }} {% endif %}"
-                        accept="image/*">
-                    </div>                
-                    <div class="d-flex justify-content-between gap-5">
+                    <!-- TITULO DINAMICO-->
+                    <h5 class="fw-bold mb-3 text-dark">
                         {% if foto_editar %}
-                        <a href="{% url 'gestionar_foto' %}" class="btn btn-secondary rounded-pill w-50 py-2">Cancelar</a>
-                        <button type="submit" class="btn btn-editar rounded-pill w-50 fw-semibold shadow-sm py-2">Actualizar</button>
+                            <h3 class="titulo-editar">Editar Foto # {{ foto_editar.id_foto }}</h3>
                         {% else %}
-                        <button type="submit" class="btn btn-crear rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Foto</button>
+                            <h3 class="titulo-crear">Registrar Nueva Foto</h3>
                         {% endif %}
-                    </div>
-                </form>
+
+                    </h5>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        {% if foto_editar %}
+                            <input type="hidden" name="id_foto" value="{{ foto_editar.id_foto }}">
+                            
+                        {% endif %}
+                        
+                        
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control rounded-3" id="nombre_foto" name="nombre_foto"
+                            value="{% if foto_editar %} {{ foto_editar.nombre_foto }} {% endif %}"
+                            placeholder="Nombre de la Foto" required>
+                            <label for="nombre_foto">Nombre de la Foto *</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="archivo_imagen" class="form-label small fw-semibold text-muted">Adjuntar Archivo de Imagen *</label>
+                            <input type="file" class="form-control rounded-3" id="archivo_imagen" name="archivo_imagen" 
+                            value="{% if foto_editar %} {{ foto_editar.archivo_imagen }} {% endif %}"
+                            accept="image/*">
+                        </div>                
+                        <div class="d-flex justify-content-between gap-5">
+                            {% if foto_editar %}
+                            <a href="{% url 'gestionar_foto' %}" class="btn btn-secondary rounded-pill w-50 py-2">Cancelar</a>
+                            <button type="submit" class="btn btn-editar rounded-pill w-50 fw-semibold shadow-sm py-2">Actualizar</button>
+                            {% else %}
+                            <button type="submit" class="btn btn-crear rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Foto</button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
-    </div>
+    {% endif %}<!--#ROL INVITADO / CUENTANTE -->
 
     <!-- Tabla de Ubicaciones Existentes -->
-    <div class="col-md-8">
+    <div class="{% if puede_gestionar_usuario %}col-md-8{% else %}col-md-12{% endif %}"><!--#ROL INVITADO / CUENTANTE -->
         <div class="card shadow-sm border-0 rounded-4 p-3 bg-white">
             <div class="card-body">
                 <h3 class="fw-bold mb-3 texto-tabla-lista">Fotos Registradas</h3>
@@ -120,17 +122,20 @@
                                         <span class="badge bg-secondary">Sin imagen</span>
                                     {% endif %}
                                 </td>
-                                <td class="text-center">
 
-                                    <a href="?editar={{ img.id_foto }}" class="btn btn-sm btn-editar rounded-pill px-3 shadow-sm">
-                                        <i class="bi bi-pencil-square"></i>Editar
-                                    </a>
-                                    <!-- Botón que abre la ventana flotante de confirmación -->
-                                    <a href="#eliminar-bien-{{ img.id_foto }}"
-                                       class="btn btn-sm btn-danger rounded-pill px-3 shadow-sm mt-1"
-                                       title="Eliminar">
-                                        <i class="bi bi-trash"></i> Eliminar
-                                    </a>
+                                <td class="text-center">
+                                    {% if puede_gestionar_usuario %}<!--#ROL INVITADO / CUENTANTE -->
+
+                                        <a href="?editar={{ img.id_foto }}" class="btn btn-sm btn-editar rounded-pill px-3 shadow-sm">
+                                            <i class="bi bi-pencil-square"></i>Editar
+                                        </a>
+                                        <!-- Botón que abre la ventana flotante de confirmación -->
+                                        <a href="#eliminar-bien-{{ img.id_foto }}"
+                                        class="btn btn-sm btn-danger rounded-pill px-3 shadow-sm mt-1"
+                                        title="Eliminar">
+                                            <i class="bi bi-trash"></i> Eliminar
+                                        </a>
+                                    {% endif %}<!--#ROL INVITADO / CUENTANTE -->
 
                                     {% if not error_restriccion %}
 
@@ -179,7 +184,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div><!--#ROL INVITADO / CUENTANTE -->
 </div>
 
 <!-- Modal para ampliar imagen -->

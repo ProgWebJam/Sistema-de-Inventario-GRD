@@ -156,8 +156,9 @@ def gestionar_usuario(request):
 
     editar_id = request.GET.get('editar')
 
-    if (_es_invitado(request) or _es_cuentante(request)) and (request.method == 'POST' or request.GET.get('editar')): #ROL INVITADO / CUENTANTE
-        error = "Tu rol de Invitado solo permite consultar y listar registro." #ROL INVITADO / CUENTANTE
+    if (_es_invitado(request) or _es_cuentante(request)) and (request.method == 'POST' or request.GET.get('editar')): #ROL USUARIO INVITADO / CUENTANTE
+    #if _es_invitado(request) and (request.method == 'POST' or editar_id):#ROL CUENTANTE CRUD / INVITADO LISTAR
+        error = "Tu rol de Invitado solo permite consultar y listar registro." #ROL USUARIO INVITADO / CUENTANTE
 
     else:
 
@@ -267,6 +268,7 @@ def gestionar_usuario(request):
         'es_invitado': _es_invitado(request), #ROLES USUARIOS
         'es_cuentante': _es_cuentante(request), #ROLES USUARIOS
         'puede_gestionar_usuario': _es_admin(request), #ROLES USUARIOS
+        #'puede_gestionar_usuario': _es_admin(request) or _es_cuentante(request),
     }
     return render(request,'gestion/usuario.html', context)
 
@@ -321,48 +323,54 @@ def gestionar_ubicacion(request):
     # 1. Si la URL trae un 'editar_id', cargamos el objeto específico
     editar_id = request.GET.get('editar')
 
-    if editar_id:
-        ubicacion_editar = get_object_or_404(Ubicacion, pk=editar_id)
+    if (_es_invitado(request) or _es_cuentante(request)) and (request.method == 'POST' or request.GET.get('editar')): #ROL USUARIO INVITADO / CUENTANTE
+    #if _es_invitado(request) and (request.method == 'POST' or editar_id):#ROL CUENTANTE CRUD / INVITADO LISTAR
+        error = "Tu rol de Invitado solo permite consultar y listar registro." #ROL USUARIO INVITADO / CUENTANTE
 
-    if request.method == 'POST':
-        eliminar_id = (request.POST.get('eliminar_id')or '').strip()
+    else:
 
-        #MODO ELIMINAR
-        if eliminar_id:
-            try:
-                ubicacion_eliminar = get_object_or_404(Ubicacion, pk=eliminar_id)
-                ubicacion_eliminar.delete()
-                success = "¡Ubicacion eliminado con éxito!"
-                if ubicacion_editar and str(ubicacion_editar.pk) == str(eliminar_id):
+        if editar_id:
+            ubicacion_editar = get_object_or_404(Ubicacion, pk=editar_id)
+
+        if request.method == 'POST':
+            eliminar_id = (request.POST.get('eliminar_id')or '').strip()
+
+            #MODO ELIMINAR
+            if eliminar_id:
+                try:
+                    ubicacion_eliminar = get_object_or_404(Ubicacion, pk=eliminar_id)
+                    ubicacion_eliminar.delete()
+                    success = "¡Ubicacion eliminado con éxito!"
+                    if ubicacion_editar and str(ubicacion_editar.pk) == str(eliminar_id):
+                        ubicacion_editar = None
+                except (ProtectedError, IntegrityError):
+                    error_restriccion = ("No se puede eliminar este bien porque tiene registro asociado en la base de datos.")
+                except Exception as e:
+                    error = f"Error técnico al eliminar el bien: {e}"      
+            else:
+                nombre_ubi = request.POST.get('nombre_ubicacion')
+                # Campo oculto en el formulario
+                id_registro = request.POST.get('id_ubicacion')
+
+                # SI TIENE ID, ESTAMOS ACTUALIZANDO (EDITAR)
+                try:
+                    if id_registro:
+                        ubicacion_obj = get_object_or_404(Ubicacion, pk=id_registro)
+                        ubicacion_obj.nombre_ubicacion = nombre_ubi
+                        ubicacion_obj.save()
+                        success = "!Ubicación actualizada con éxito!"
+                    else:    
+                        if Ubicacion.objects.filter(nombre_ubicacion=nombre_ubi).exists():
+                            error = "Esta ubicacion ya se encuentra registrado."
+                        else:
+                            Ubicacion.objects.create(nombre_ubicacion=nombre_ubi)
+                            success = "¡Ubicacion registrada con éxito¡"
+
+                    # Limpiamos la variable de edición tras guardar para que el formulario vuelva a modo "Crear"
                     ubicacion_editar = None
-            except (ProtectedError, IntegrityError):
-                error_restriccion = ("No se puede eliminar este bien porque tiene registro asociado en la base de datos.")
-            except Exception as e:
-                error = f"Error técnico al eliminar el bien: {e}"      
-        else:
-            nombre_ubi = request.POST.get('nombre_ubicacion')
-            # Campo oculto en el formulario
-            id_registro = request.POST.get('id_ubicacion')
 
-            # SI TIENE ID, ESTAMOS ACTUALIZANDO (EDITAR)
-            try:
-                if id_registro:
-                    ubicacion_obj = get_object_or_404(Ubicacion, pk=id_registro)
-                    ubicacion_obj.nombre_ubicacion = nombre_ubi
-                    ubicacion_obj.save()
-                    success = "!Ubicación actualizada con éxito!"
-                else:    
-                    if Ubicacion.objects.filter(nombre_ubicacion=nombre_ubi).exists():
-                        error = "Esta ubicacion ya se encuentra registrado."
-                    else:
-                        Ubicacion.objects.create(nombre_ubicacion=nombre_ubi)
-                        success = "¡Ubicacion registrada con éxito¡"
-
-                # Limpiamos la variable de edición tras guardar para que el formulario vuelva a modo "Crear"
-                ubicacion_editar = None
-
-            except Exception as e:
-                error = f"Error técnico: {e}"
+                except Exception as e:
+                    error = f"Error técnico: {e}"
 
     # Obtenemos todas las ubicaciones para mostrarlas en una tabla resumen
     ubicaciones = Ubicacion.objects.all()
@@ -376,6 +384,13 @@ def gestionar_ubicacion(request):
         'nombre_usuario': request.session.get('nombre_usuario', 'Usuario'),
         'rol_usuario': request.session.get('rol', 'Invitado'),
         'error_restriccion': error_restriccion,
+        'rol_usuario': request.session.get('rol','Invitado'),
+        'error_restriccion': error_restriccion,
+        'es_admin': _es_admin(request), #ROLES USUARIOS 
+        'es_invitado': _es_invitado(request), #ROLES USUARIOS
+        'es_cuentante': _es_cuentante(request), #ROLES USUARIOS
+        'puede_gestionar_usuario': _es_admin(request), #ROLES USUARIOS
+        #'puede_gestionar_usuario': _es_admin(request) or _es_cuentante(request),
     }
     return render(request,'gestion/ubicacion.html', context)
 
@@ -391,51 +406,57 @@ def gestionar_estado(request):
 
     edit_id = request.GET.get('editar')
 
-    if edit_id:
-        estado_editar = get_object_or_404(Estado, pk=edit_id)
+    if (_es_invitado(request) or _es_cuentante(request)) and (request.method == 'POST' or request.GET.get('editar')): #ROL USUARIO INVITADO / CUENTANTE
+    #if _es_invitado(request) and (request.method == 'POST' or editar_id):#ROL CUENTANTE CRUD / INVITADO LISTAR
+        error = "Tu rol de Invitado solo permite consultar y listar registro." #ROL USUARIO INVITADO / CUENTANTE
 
-    if request.method == 'POST':
-        eliminar_id = (request.POST.get('eliminar_id') or '').strip()
+    else:
 
-        if eliminar_id:
-            try:
-                estado_eliminar = get_object_or_404(Estado, pk=eliminar_id)
-            
-                estado_eliminar.delete()
+        if edit_id:
+            estado_editar = get_object_or_404(Estado, pk=edit_id)
 
-                success = "¡Estado eliminado con éxito!"
+        if request.method == 'POST':
+            eliminar_id = (request.POST.get('eliminar_id') or '').strip()
 
-                if estado_editar and str(estado_editar.pk) == str(eliminar_id):
+            if eliminar_id:
+                try:
+                    estado_eliminar = get_object_or_404(Estado, pk=eliminar_id)
+                
+                    estado_eliminar.delete()
+
+                    success = "¡Estado eliminado con éxito!"
+
+                    if estado_editar and str(estado_editar.pk) == str(eliminar_id):
+                        estado_editar = None
+
+                except (ProtectedError, IntegrityError):
+                    error_restriccion = ("No se puede eliminar este  porque tiene registros asociado en la base de datos.")
+
+                except Exception as e:
+                    error = f"Error técnico al eliminar el estado: {e}" 
+
+            else:
+                nombre_est = (request.POST.get('nombre_estado') or '').strip()
+                id_registro = (request.POST.get('id_estado') or '').strip()
+
+                try:
+
+                    if id_registro:
+                        estado_obj = get_object_or_404(Estado, pk=id_registro)
+                        estado_obj.nombre_estado = nombre_est
+                        estado_obj.save()
+                        success = "¡Ubicación actualizada con éxito!"
+                    else: 
+                        if Estado.objects.filter(nombre_estado=nombre_est).exists():
+                            error = "Este estado ya se encuentra registrada."
+                        else:
+                            Estado.objects.create(nombre_estado=nombre_est)
+                            success = "¡Estado registrado con éxito!"
+
                     estado_editar = None
 
-            except (ProtectedError, IntegrityError):
-                error_restriccion = ("No se puede eliminar este  porque tiene registros asociado en la base de datos.")
-
-            except Exception as e:
-                error = f"Error técnico al eliminar el estado: {e}" 
-
-        else:
-            nombre_est = (request.POST.get('nombre_estado') or '').strip()
-            id_registro = (request.POST.get('id_estado') or '').strip()
-
-            try:
-
-                if id_registro:
-                    estado_obj = get_object_or_404(Estado, pk=id_registro)
-                    estado_obj.nombre_estado = nombre_est
-                    estado_obj.save()
-                    success = "¡Ubicación actualizada con éxito!"
-                else: 
-                    if Estado.objects.filter(nombre_estado=nombre_est).exists():
-                        error = "Este estado ya se encuentra registrada."
-                    else:
-                        Estado.objects.create(nombre_estado=nombre_est)
-                        success = "¡Estado registrado con éxito!"
-
-                estado_editar = None
-
-            except Exception as e:
-                error = f"Error técnico: {e}"
+                except Exception as e:
+                    error = f"Error técnico: {e}"
 
     # Obtenemos todas las ubicaciones para mostrarlas en una tabla resumen
     estados = Estado.objects.all()
@@ -448,6 +469,11 @@ def gestionar_estado(request):
         'nombre_usaurio': request.session.get('nombre_usuario', 'Usuario'),
         'rol_usuario': request.session.get('rol','Invitado'),
         'error_restriccion': error_restriccion,
+        'es_admin': _es_admin(request), #ROLES USUARIOS 
+        'es_invitado': _es_invitado(request), #ROLES USUARIOS
+        'es_cuentante': _es_cuentante(request), #ROLES USUARIOS
+        'puede_gestionar_usuario': _es_admin(request), #ROLES USUARIOS
+        #'puede_gestionar_usuario': _es_admin(request) or _es_cuentante(request),
     }
     return render(request, 'gestion/estado.html', context)
 
@@ -464,59 +490,65 @@ def gestionar_foto(request):
     # 1. Si la URL trae un 'editar_id', cargamos el objeto específico
     editar_id = request.GET.get('editar')
 
-    if editar_id:
-        foto_editar = get_object_or_404(Foto, pk=editar_id)
+    if (_es_invitado(request) or _es_cuentante(request)) and (request.method == 'POST' or request.GET.get('editar')): #ROL USUARIO INVITADO / CUENTANTE
+    #if _es_invitado(request) and (request.method == 'POST' or editar_id):#ROL CUENTANTE CRUD / INVITADO LISTAR
+        error = "Tu rol de Invitado solo permite consultar y listar registro." #ROL USUARIO INVITADO / CUENTANTE
+    
+    else:
 
-    if request.method == 'POST':
-        eliminar_id = (request.POST.get('eliminar_id') or '').strip()
+        if editar_id:
+            foto_editar = get_object_or_404(Foto, pk=editar_id)
 
-        if eliminar_id:
-            try:
-                foto_eliminar = get_object_or_404(Foto, pk=eliminar_id)
-                archivo_a_borrar = foto_eliminar.archivo
+        if request.method == 'POST':
+            eliminar_id = (request.POST.get('eliminar_id') or '').strip()
 
-                foto_eliminar.delete()
+            if eliminar_id:
+                try:
+                    foto_eliminar = get_object_or_404(Foto, pk=eliminar_id)
+                    archivo_a_borrar = foto_eliminar.archivo
 
-                # Elimina el archivo físico en media/fotos_bienes/ si existe
-                if foto_eliminar.archivo:
-                    foto_eliminar.archivo.delete(save=False)
+                    foto_eliminar.delete()
+
+                    # Elimina el archivo físico en media/fotos_bienes/ si existe
+                    if foto_eliminar.archivo:
+                        foto_eliminar.archivo.delete(save=False)
 
 
-                success = "¡Foto eliminado con éxito!"
+                    success = "¡Foto eliminado con éxito!"
 
-                if foto_editar and str(foto_editar) == str(eliminar_id):
+                    if foto_editar and str(foto_editar) == str(eliminar_id):
+                        foto_editar = None
+
+                except (ProtectedError, IntegrityError):
+                    error_restriccion = ("No se puede eliminar este estado porque tiene registros asociados en la base de datos.")
+                except Exception as e:
+                    error = f"Error técnico al eliminar el bien: {e}"
+
+            else:
+                nombre_img = request.POST.get('nombre_foto')
+                # Capturamos el archivo adjunto desde el formulario
+                archivo_imagen = request.FILES.get('archivo_imagen')
+                id_registro = request.POST.get('id_foto')    
+
+                try:
+                    if id_registro:
+                        foto_obj = get_object_or_404(Foto, pk=id_registro)
+                        foto_obj.nombre_foto = nombre_img
+                        if archivo_imagen:
+                            foto_obj.archivo = archivo_imagen
+                        foto_obj.save()
+                        success = "! Foto actualizada con éxito¡"
+                    else:
+                        if Foto.objects.filter(nombre_foto=nombre_img).exists():
+                            error = "Esta Foto ya se encientra registrada."
+                        else:
+                            Foto.objects.create(nombre_foto=nombre_img, archivo=archivo_imagen)
+                            success = "¡Foto registrada con éxito!"
+
                     foto_editar = None
 
-            except (ProtectedError, IntegrityError):
-                error_restriccion = ("No se puede eliminar este estado porque tiene registros asociados en la base de datos.")
-            except Exception as e:
-                error = f"Error técnico al eliminar el bien: {e}"
-
-        else:
-            nombre_img = request.POST.get('nombre_foto')
-            # Capturamos el archivo adjunto desde el formulario
-            archivo_imagen = request.FILES.get('archivo_imagen')
-            id_registro = request.POST.get('id_foto')    
-
-            try:
-                if id_registro:
-                    foto_obj = get_object_or_404(Foto, pk=id_registro)
-                    foto_obj.nombre_foto = nombre_img
-                    if archivo_imagen:
-                        foto_obj.archivo = archivo_imagen
-                    foto_obj.save()
-                    success = "! Foto actualizada con éxito¡"
-                else:
-                    if Foto.objects.filter(nombre_foto=nombre_img).exists():
-                        error = "Esta Foto ya se encientra registrada."
-                    else:
-                        Foto.objects.create(nombre_foto=nombre_img, archivo=archivo_imagen)
-                        success = "¡Foto registrada con éxito!"
-
-                foto_editar = None
-
-            except Exception as e:
-                error = f"Error técnico: {e}"
+                except Exception as e:
+                    error = f"Error técnico: {e}"
 
     # Obtenemos todas las Fotos para mostrarlas en una tabla resumen
     fotos = Foto.objects.all()
@@ -529,6 +561,11 @@ def gestionar_foto(request):
         'nombre_usuario': request.session.get('nombre_usuario','Usuario'),
         'rol_usuario': request.session.get('rol','Invitado'),
         'error_restriccion': error_restriccion,
+        'es_admin': _es_admin(request), #ROLES USUARIOS 
+        'es_invitado': _es_invitado(request), #ROLES USUARIOS
+        'es_cuentante': _es_cuentante(request), #ROLES USUARIOS
+        'puede_gestionar_usuario': _es_admin(request), #ROLES USUARIOS
+        #'puede_gestionar_usuario': _es_admin(request) or _es_cuentante(request),
     }
     return render(request, 'gestion/foto.html', context)
 

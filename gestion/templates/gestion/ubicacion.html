@@ -24,53 +24,55 @@
 
 <div class="row g-4">
     <!-- Formulario de Registro -->
-    <div class="col-md-4">
-        <div class="card shadow-sm border-0 rounded-4 p-3 border-top border-warning border-4 bg-white">
-            <div class="card-body">
+    {% if puede_gestionar_usuario %}<!--#ROL INVITADO / CUENTANTE -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 p-3 border-top border-warning border-4 bg-white">
+                <div class="card-body">
 
-                <!-- TÍTULO DINÁMICO -->
-                <h5 class="fw-bold mb-3 ">
-                    {% if ubicacion_editar %}
-                        <h3 class="titulo-editar">Editar Ubicación #{{ ubicacion_editar.id_ubicacion }} </h3> 
-                    {% else %}
-                        <h3 class="titulo-crear">Nueva Ubicación</h3>
-                    {% endif %}    
-                </h5>
-
-                <form method="POST">
-                    {% csrf_token %}
-
-                    <!-- CAMPO OCULTO: Si existe ubicacion_editar, guardamos su ID para que la vista sepa que estamos actualizando -->
-                     {% if ubicacion_editar %}
-                        <input type="hidden" name="id_ubicacion" value="{{ ubicacion_editar.id_ubicacion }}">
-                     {% endif %}
-
-
-                    <div class="form-floating mb-3">
-                        <!-- VALOR DINÁMICO: Si estamos editando, muestra el nombre actual; si no, entra vacío -->
-                        <input type="text" class="form-control rounded-3" id="nombre_ubicacion" name="nombre_ubicacion" 
-                        value="{% if ubicacion_editar %}{{ ubicacion_editar.nombre_ubicacion }}{% endif %}"
-                        placeholder="Nombre de la zona" required>
-                        <label for="nombre_ubicacion">Nombre de Ubicación *</label>
-                    </div>
-
-                    <div class="d-flex justify-content-between gap-5">
+                    <!-- TÍTULO DINÁMICO -->
+                    <h5 class="fw-bold mb-3 ">
                         {% if ubicacion_editar %}
-                            <!-- Botón para cancelar la edición y regresar al modo creación -->
-                            <a href="{% url 'gestionar_ubicacion' %}" class="btn btn-secondary rounded-pill w-50 py-2">Cancelar</a>
-                            <button type="submit" class="btn btn-editar rounded-pill w-50 fw-semibold shadow-sm py-2">Actualizar</button>
+                            <h3 class="titulo-editar">Editar Ubicación #{{ ubicacion_editar.id_ubicacion }} </h3> 
                         {% else %}
-                            <button type="submit" class="btn btn-crear rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Ubicación</button>
+                            <h3 class="titulo-crear">Nueva Ubicación</h3>
+                        {% endif %}    
+                    </h5>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- CAMPO OCULTO: Si existe ubicacion_editar, guardamos su ID para que la vista sepa que estamos actualizando -->
+                        {% if ubicacion_editar %}
+                            <input type="hidden" name="id_ubicacion" value="{{ ubicacion_editar.id_ubicacion }}">
                         {% endif %}
-                    </div>                   
-                    
-                </form>
+
+
+                        <div class="form-floating mb-3">
+                            <!-- VALOR DINÁMICO: Si estamos editando, muestra el nombre actual; si no, entra vacío -->
+                            <input type="text" class="form-control rounded-3" id="nombre_ubicacion" name="nombre_ubicacion" 
+                            value="{% if ubicacion_editar %}{{ ubicacion_editar.nombre_ubicacion }}{% endif %}"
+                            placeholder="Nombre de la zona" required>
+                            <label for="nombre_ubicacion">Nombre de Ubicación *</label>
+                        </div>
+
+                        <div class="d-flex justify-content-between gap-5">
+                            {% if ubicacion_editar %}
+                                <!-- Botón para cancelar la edición y regresar al modo creación -->
+                                <a href="{% url 'gestionar_ubicacion' %}" class="btn btn-secondary rounded-pill w-50 py-2">Cancelar</a>
+                                <button type="submit" class="btn btn-editar rounded-pill w-50 fw-semibold shadow-sm py-2">Actualizar</button>
+                            {% else %}
+                                <button type="submit" class="btn btn-crear rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Ubicación</button>
+                            {% endif %}
+                        </div>                   
+                        
+                    </form>
+                </div>
             </div>
         </div>
-    </div>
+    {% endif %}<!--#ROL INVITADO / CUENTANTE -->
 
     <!-- Tabla de Ubicaciones Existentes -->
-    <div class="col-md-8">
+    <div class="{% if puede_gestionar_usuario %}col-md-8{% else %}col-md-12{% endif %}"><!--#ROL INVITADO / CUENTANTE -->
         <div class="card shadow-sm border-0 rounded-4 p-3 bg-white">
             <div class="card-body">
                 <h3 class="fw-bold mb-3 texto-tabla-lista">Lista de Ubicaciones</h3>
@@ -89,7 +91,8 @@
                                 <td class="fw-semibold text-secondary">{{ ubi.id_ubicacion }}</td>
                                 <td class="fw-bold text-dark">{{ ubi.nombre_ubicacion }}</td>
                                 <td class="text-center">
-
+                                    
+                                {% if puede_gestionar_usuario %}<!--#ROL INVITADO / CUENTANTE -->
                                     <!-- ENLACE DE EDICIÓN: Pasa el ID como parámetro GET (?editar=ID) -->
                                     <a href="?editar={{ ubi.id_ubicacion }}" class="btn btn-sm btn-editar rounded-pill px-3 shadow-sm">
                                         <i class="bi bi-pencil-square"></i> Editar
@@ -101,6 +104,7 @@
                                        title="Eliminar">
                                         <i class="bi bi-trash"></i> Eliminar
                                     </a>
+                                {% endif %}<!--#ROL INVITADO / CUENTANTE -->
 
                                 {% if not error_restriccion %}
                                     <!-- Ventana flotante de confirmación estilo Bootstrap -->
@@ -148,7 +152,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div><!--#ROL INVITADO / CUENTANTE -->
 </div>
 
 

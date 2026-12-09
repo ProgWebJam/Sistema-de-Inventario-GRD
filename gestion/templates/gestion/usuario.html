@@ -121,7 +121,7 @@
                                 </td>
 
                                 <td class="text-center">
-                                {% if puede_gestionar_usuario %}
+                                {% if puede_gestionar_usuario %}<!--#ROL INVITADO / CUENTANTE -->
                                     <!-- ENLACE DE EDICIÓN: Pasa el ID como parámetro GET (?editar=ID) -->
                                     <a href="?editar={{ u.id_usuario }}" class="btn btn-sm btn-editar rounded-pill px-3 shadow-sm">
                                         <i class="bi bi-pencil-square"></i> Editar
@@ -132,7 +132,7 @@
                                        title="Eliminar">
                                         <i class="bi bi-trash"></i> Eliminar
                                     </a>
-                                {% endif %}
+                                {% endif %}<!--#ROL INVITADO / CUENTANTE -->
 
                                 {% if not error_restriccion %}
                                     <!-- Ventana flotante de confirmación estilo Bootstrap -->
