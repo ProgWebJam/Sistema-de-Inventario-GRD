@@ -1,6 +1,6 @@
 import re
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Usuario, Ubicacion, Estado, Foto, Bien
+from .models import Usuario, Ubicacion, Estado, Foto, Bien , AsignacionBienUsuario
 from django.db import IntegrityError
 from django.db.models.deletion import ProtectedError
 from django.db.models import Count
@@ -577,86 +577,167 @@ def gestionar_bienes(request):
     success = None
     #EDITAR
     bien_editar = None
+    error_restriccion = None
+    usuario_asignado_editar_id = None
+
+    usuario_actual_id = request.session.get('usuario_id')
+    es_admin = _es_admin(request)
+    es_invitado = _es_invitado(request)
+    es_cuentante = _es_cuentante(request)
 
     #EDITAR
     editar_id = request.GET.get('editar')
 
-    if editar_id:
-        bien_editar = get_object_or_404(Bien, pk=editar_id)
+    # 1. Bloqueo de escritura/edición para Invitado
+    if es_invitado and (request.method == 'POST' or editar_id):#ROL
+        error = "Tu rol de Invitado solo permite consultar y listar registro." #ROL
+    
+    else:
+        # 2. Cargar bien a editar (validando propiedad si es Cuentante)
+        if editar_id:
+            bien_editar = get_object_or_404(Bien, pk=editar_id)
+            asignacion_actual = AsignacionBienUsuario.objects.filter(id_bien=bien_editar).first()#ROL
 
-    if request.method == 'POST':
-        #ELIMINAR
-        eliminar_id = (request.POST.get('eliminar_id')or '').strip()
+            if es_cuentante and (not asignacion_actual or str(asignacion_actual.id_usuario_id) != str(usuario_actual_id)):#ROL
+                error_restriccion = "No tienes permiso para editar un bien que no está asignado a tu usuario."#ROL
+                bien_editar = None#ROL
 
-        if eliminar_id:
+            elif asignacion_actual:
+                usuario_asignado_editar_id = asignacion_actual.id_usuario_id
 
-            try:
-                bien_eliminar = get_object_or_404(Bien, pk=eliminar_id)
-                bien_eliminar.delete()
-                success = "¡Registro eliminado con éxito!"
-                if bien_editar and str(bien_editar.pk) == str(eliminar_id):
-                    bien_editar = None
-            except (ProtectedError, IntegrityError):
-                error = "No se puede eliminar este registro porque está siendo utilizado en otros modulos."
-            except Exception as e:
-                error = f"Error al eliminar: {e}"
+        if request.method == 'POST':
 
-        # MODO EDITAR
-        else:
-            # Capturamos los datos según los campos de tu modelo
-            id_registro = (request.POST.get('id_bien') or '').strip()
-            nombre = (request.POST.get('nombre_bien') or '').strip()
-            descripcion = (request.POST.get('descripcion') or '').strip()
-            placa = request.POST.get('placa')
-            id_ubi = request.POST.get('ubicacion')
-            id_est = request.POST.get('estado')
-            id_fot = request.POST.get('foto')
+            #ELIMINAR
+            eliminar_id = (request.POST.get('eliminar_id')or '').strip()
 
-            try:
-                if id_registro:
-                    bien_obj = get_object_or_404(Bien, pk=id_registro)
-                    bien_obj.nombre_bien = nombre
-                    bien_obj.descripcion = descripcion
-                    bien_obj.placa = placa                
-                    bien_obj.id_ubicacion_id = id_ubi
-                    bien_obj.id_estado_id = id_est
-                    bien_obj.id_foto_id = id_fot
-                    bien_obj.save()
-                    success = "¡Bien actualizada con éxito!"
-                    bien_editar = None
+            # 3. MODO ELIMINAR
+            if eliminar_id:
 
-                # MODO CREAR
-                else:            
-                    # Usamos los nombres exactos de los campos ForeignKey 
-                    Bien.objects.create(
-                        nombre_bien=nombre,
-                        descripcion=descripcion,
-                        placa=placa,
-                        id_ubicacion_id=id_ubi,
-                        id_estado_id=id_est,
-                        id_foto_id=id_fot
-                    )
-                    success = "¡Bien registrado con éxito!"
+                try:
+                    bien_eliminar = get_object_or_404(Bien, pk=eliminar_id)
+                    asignacion_del = AsignacionBienUsuario.objects.filter(id_bien=bien_eliminar).delete()#ROL
 
-            except Exception as e:
-                error = f"Error técnico al registra el bien: {e}"
+                    if es_cuentante and (not asignacion_del or str(asignacion_del.id_usuario_id) != str(usuario_actual_id)):#ROL
+                        error_restriccion = "No tiene permiso para eliminar un bien asignado a otro usuario"#ROL
+                    
+                    else:
+                        # Borramos primero la relación en asignacion_bien_usuario para evitar IntegrityError
+                        AsignacionBienUsuario.objects.filter(id_bien=bien_eliminar).delete()#ROL
+                        bien_eliminar.delete()
+                        success = "¡Registro eliminado con éxito!"
+
+                        if bien_editar and str(bien_editar.pk) == str(eliminar_id):
+                            bien_editar = None
+
+                except (ProtectedError, IntegrityError):
+                    error_restriccion = "No se puede eliminar este registro porque está siendo utilizado en otros modulos."
+                except Exception as e:
+                    error = f"Error al eliminar: {e}"
+
+            # 4. MODO EDITAR Y MODO CREAR
+            else:
+                # Capturamos los datos según los campos de tu modelo
+                id_registro = (request.POST.get('id_bien') or '').strip()
+                nombre = (request.POST.get('nombre_bien') or '').strip()
+                descripcion = (request.POST.get('descripcion') or '').strip()
+                placa = request.POST.get('placa')
+                id_ubi = request.POST.get('ubicacion')
+                id_est = request.POST.get('estado')
+                id_fot = request.POST.get('foto')
+                # Si es Admin toma el usuario elegido en el select; si es Cuentante se asigna a sí mismo
+                id_usuario_asignado= request.POST.get('id_usuario') if es_admin else usuario_actual_id
+
+                try:
+                    if id_registro:
+                        bien_obj = get_object_or_404(Bien, pk=id_registro)
+                        asignacion_edit = AsignacionBienUsuario.objects.filter(id_bien=bien_obj).first()
+
+                        if es_cuentante and (not asignacion_edit or str(asignacion_edit.id_usuario_id) != str(usuario_actual_id)):
+                            error_restriccion = "No tienes permisos para modificar este bien."
+                        else:
+                            bien_obj.nombre_bien = nombre
+                            bien_obj.descripcion = descripcion
+                            bien_obj.placa = placa                
+                            bien_obj.id_ubicacion_id = id_ubi
+                            bien_obj.id_estado_id = id_est
+                            bien_obj.id_foto_id = id_fot or None
+                            bien_obj.save()
+
+                            # Actualizar o crear asignación si es Admin y seleccionó usuario
+                            if es_admin:
+                                AsignacionBienUsuario.objects.filter(id_bien=bien_obj).delete()
+                                if id_usuario_asignado:
+                                    AsignacionBienUsuario.objects.create(
+                                        id_bien_id=bien_obj.pk,
+                                        id_usuario_id=id_usuario_asignado
+                                    )
+                                    usuario_asignado_editar_id = int(id_usuario_asignado)
+
+                            success = "¡Bien actualizada con éxito!"
+                            bien_editar = None
+
+                    # MODO CREAR
+                    else:            
+                        # Usamos los nombres exactos de los campos ForeignKey 
+                        nuevo_bien = Bien.objects.create(
+                            nombre_bien=nombre,
+                            descripcion=descripcion,
+                            placa=placa,
+                            id_ubicacion_id=id_ubi,
+                            id_estado_id=id_est,
+                            id_foto_id=id_fot
+                        )
+
+                        if id_usuario_asignado:
+                            AsignacionBienUsuario.objects.create(
+                                id_bien_id=nuevo_bien.pk,
+                                id_usuario_id=id_usuario_asignado
+                            )
+                        success = "¡Bien registrado con éxito!"
+
+                except Exception as e:
+                    error = f"Error técnico al registra el bien: {e}"
+
+    # 5. CONSULTA FILTRADA SEGÚN ROL
+    if es_cuentante:
+        ids_asignados = AsignacionBienUsuario.objects.filter(
+            id_usuario_id=usuario_actual_id
+        ).values_list('id_bien_id',flat=True)
+        bienes = Bien.objects.filter(pk__in=ids_asignados)
+    else:
+        bienes = Bien.objects.all()
 
     # Consultas para los selects y la tabla resumen
-    bienes = Bien.objects.all()
+    #bienes = Bien.objects.all()
     ubicaciones = Ubicacion.objects.all()
     estados = Estado.objects.all()
     fotos = Foto.objects.all()
+    usuarios_lista = Usuario.objects.all()
+
+    # Mapear {id_bien: nombre_usuario} para mostrarlo fácilmente en la tabla
+    asignaciones = AsignacionBienUsuario.objects.select_related('id_usuario').filter(id_bien__in=bienes)
+    mapa_usuarios = {a.id_bien_id: a.id_usuario.nombre_usuario for a in asignaciones}
+
+    for b in bienes:
+        b.usuario_asignado_nombre = mapa_usuarios.get(b.pk,"Sin asignar")
 
     context = {
         'bienes': bienes,
         'bien_editar': bien_editar,
+        'usuario_asignado_editar_id': usuario_asignado_editar_id,
+        'usuarios_lista': usuarios_lista,
         'ubicaciones': ubicaciones,
         'estados': estados,
         'fotos': fotos,
         'error': error,
         'success': success,
+        'error_restriccion': error_restriccion,
         'nombre_usuario': request.session.get('nombre_usuario', 'Usuario'),
-        'rol_usuario': request.session.get('rol','Invitado')
+        'rol_usuario': request.session.get('rol','Invitado'),
+        'es_admin': es_admin,
+        'es_invitado': es_invitado,
+        'es_cuentante': es_cuentante,
+        'puede_gestionar_usuario': es_admin or es_cuentante,
     }
 
     return render(request, 'gestion/bienes.html', context)                       

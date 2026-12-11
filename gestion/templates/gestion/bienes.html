@@ -25,117 +25,135 @@
 
 <div class="row g-4">
     <!-- Columna Izquierda: Formulario de Registro con Selects Dinámicos -->
-    <div class="col-12 col-xl-4">
-        <div class="card shadow-sm border-0 rounded-4 p-3 bg-white">
-            <div class="card-body">
+    {% if puede_gestionar_usuario %}<!--#ROL INVITADO / CUENTANTE -->
+        <div class="col-12 col-xl-4">
+            <div class="card shadow-sm border-0 rounded-4 p-3 bg-white">
+                <div class="card-body">
 
-                <!-- TITULO DINAMICA-->
-                <h5 class="fw-bold mb-3">
-                    {% if  bien_editar %}
-                        <h3 class="titulo-editar">Editar Bienes # {{ bien_editar.id_bien }}</h3>
-                    {% else %}
-                        <h3 class="titulo-crear">Registrar Nuevo Bien</h3>
-                    {% endif %}
-                </h5>
-                
-                <form method="POST">
-                    {% csrf_token %}
-
-                    {% if bien_editar %}
-                        <input type="hidden" name="id_bien" value="{{ bien_editar.id_bien }}">
-                    {% endif %}
-
-
-                    <div class="form-floating mb-3">
-                        <input type="text" class="form-control rounded-3" id="nombre_bien" name="nombre_bien" 
-                        value="{% if bien_editar %} {{ bien_editar.nombre_bien }} {% endif %}"
-                        placeholder="Ej. Switch Cisco 2960" required>
-                        <label for="nombre_bien">Nombre Bien </label>
-                    </div>
-
-                    <div class="form-floating mb-3">
-                        <input type="text" class="form-control rounded-3" id="descripcion" name="descripcion"
-                        value="{% if bien_editar %} {{ bien_editar.descripcion }} {% endif %}"
-                        placeholder="Ej. Switch Cisco 2960" required>
-                        <label for="descripcion">Descripción del Bien </label>
-                    </div>
-                    
-                    <div class="form-floating mb-3">
-                        <input type="text" class="form-control rounded-3" id="placa" name="placa"
-                        value="{% if bien_editar %} {{ bien_editar.placa }} {% endif %}"
-                        placeholder="Ej. SENA-001" required>
-                        <label for="placa">Código del Bien</label>
-                    </div>
-
-
-                    <!-- SELECT DINÁMICO DE UBICACIÓN -->
-                    <div class="form-floating mb-3">
-                        <label for="ubicacion">Ubicación (Zona) *</label>
-                        <br>
-                        <select class="form-select rounded-3" id="ubicacion" name="ubicacion" required>
-                            <option value="" {% if not bien_editar %} selected {% endif %} disabled>Seleccione una ubicación...</option>
-                            {% for ubi in ubicaciones %}
-                                <option value="{{ ubi.id_ubicacion }}"
-                                    {% if bien_editar and bien_editar.id_ubicacion_id == ubi.id_ubicacion %} selected {% endif %}>
-                                    {{ ubi.nombre_ubicacion }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <!-- SELECT DINÁMICO DE ESTADO -->
-                    <div class="form-floating mb-3">
-                        <label for="estado">Estado del Elemento *</label>
-                        <br>
-                        <select class="form-select rounded-3" id="estado" name="estado" required>
-                            <option value="" {% if not bien_editar %} selected {% endif %} disabled>Seleccione un estado...</option>
-                            {% for est in estados %}
-                                <option value="{{ est.id_estado }}"
-                                {% if bien_editar and bien_editar.id_estado_id ==  est.id_estado %} selected {% endif %}>
-                                {{ est.nombre_estado }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <!-- SELECT DINÁMICO DE FOTO -->
-                    <div class="form-floating mb-4">
-                        <label for="foto">Referencia de Foto *</label>
-                        <br>
-                        <select class="form-select rounded-3" id="foto" name="foto" required>
-                            <option value="" {% if not bien_editar %} selected {% endif %} disabled>
-                                Seleccione un archivo/foto...</option>
-                            {% for foto in fotos %}
-                                <option value="{{ foto.id_foto }}"
-                                {% if bien_editar and bien_editar.id_foto_id == foto.id_foto %} selected {% endif %}>
-                                {{ foto.nombre_foto }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <div class="d-flex justify-content-between gap-5">
-                        {% if bien_editar %}
-                            <!-- Botón para cancelar la edición y regresar al modo creación -->
-                            <a href="{% url 'gestionar_bienes' %}" class="btn btn-secondary rounded-pill w-50 py-2">Cancelar</a>
-                            <button type="submit" class="btn btn-editar rounded-pill w-50 fw-semibold shadow-sm py-2">Actualizar</button>
+                    <!-- TITULO DINAMICA-->
+                    <h5 class="fw-bold mb-3">
+                        {% if  bien_editar %}
+                            <h3 class="titulo-editar">Editar Bienes # {{ bien_editar.id_bien }}</h3>
                         {% else %}
-                            <button type="submit" class="btn btn-crear rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Ubicación</button>
+                            <h3 class="titulo-crear">Registrar Nuevo Bien</h3>
                         {% endif %}
-                    </div> 
+                    </h5>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
 
-                </form>
+                        {% if bien_editar %}
+                            <input type="hidden" name="id_bien" value="{{ bien_editar.id_bien }}">
+                        {% endif %}
+
+
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control rounded-3" id="nombre_bien" name="nombre_bien" 
+                            value="{% if bien_editar %} {{ bien_editar.nombre_bien }} {% endif %}"
+                            placeholder="Ej. Switch Cisco 2960" required>
+                            <label for="nombre_bien">Nombre Bien </label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control rounded-3" id="descripcion" name="descripcion"
+                            value="{% if bien_editar %} {{ bien_editar.descripcion }} {% endif %}"
+                            placeholder="Ej. Switch Cisco 2960" required>
+                            <label for="descripcion">Descripción del Bien </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control rounded-3" id="placa" name="placa"
+                            value="{% if bien_editar %} {{ bien_editar.placa }} {% endif %}"
+                            placeholder="Ej. SENA-001" required>
+                            <label for="placa">Código del Bien</label>
+                        </div>
+
+
+                        <!-- SELECT DINÁMICO DE UBICACIÓN -->
+                        <div class="form-floating mb-3">
+                            <label for="ubicacion">Ubicación (Zona) *</label>
+                            <br>
+                            <select class="form-select rounded-3" id="ubicacion" name="ubicacion" required>
+                                <option value="" {% if not bien_editar %} selected {% endif %} disabled>Seleccione una ubicación...</option>
+                                {% for ubi in ubicaciones %}
+                                    <option value="{{ ubi.id_ubicacion }}"
+                                        {% if bien_editar and bien_editar.id_ubicacion_id == ubi.id_ubicacion %} selected {% endif %}>
+                                        {{ ubi.nombre_ubicacion }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- SELECT DINÁMICO DE ESTADO -->
+                        <div class="form-floating mb-3">
+                            <label for="estado">Estado del Elemento *</label>
+                            <br>
+                            <select class="form-select rounded-3" id="estado" name="estado" required>
+                                <option value="" {% if not bien_editar %} selected {% endif %} disabled>Seleccione un estado...</option>
+                                {% for est in estados %}
+                                    <option value="{{ est.id_estado }}"
+                                    {% if bien_editar and bien_editar.id_estado_id ==  est.id_estado %} selected {% endif %}>
+                                    {{ est.nombre_estado }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- SELECT DINÁMICO DE FOTO -->
+                        <div class="form-floating mb-4">
+                            <label for="foto">Referencia de Foto *</label>
+                            <br>
+                            <select class="form-select rounded-3" id="foto" name="foto" required>
+                                <option value="" {% if not bien_editar %} selected {% endif %} disabled>
+                                    Seleccione un archivo/foto...</option>
+                                {% for foto in fotos %}
+                                    <option value="{{ foto.id_foto }}"
+                                    {% if bien_editar and bien_editar.id_foto_id == foto.id_foto %} selected {% endif %}>
+                                    {{ foto.nombre_foto }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        {% if es_admin %}
+                            <div class="form-floating mb-3">
+                                <select class="form-select rounded-3" id="id_usuario" name="id_usuario">
+                                    <option value="">-- Sin asignar --</option>
+                                    {% for usr in usuarios_lista %}
+                                        <option value="{{ usr.id_usuario }}"
+                                            {% if usuario_asignado_editar_id == usr.id_usuario %}selected{% endif %}>
+                                            {{ usr.nombre_usuario }} ({{ usr.rol }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <label for="id_usuario">Usuario Asignado</label>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between gap-5">
+                            {% if bien_editar %}
+                                <!-- Botón para cancelar la edición y regresar al modo creación -->
+                                <a href="{% url 'gestionar_bienes' %}" class="btn btn-secondary rounded-pill w-50 py-2">Cancelar</a>
+                                <button type="submit" class="btn btn-editar rounded-pill w-50 fw-semibold shadow-sm py-2">Actualizar</button>
+                            {% else %}
+                                <button type="submit" class="btn btn-crear rounded-pill w-100 fw-semibold shadow-sm py-2">Guardar Ubicación</button>
+                            {% endif %}
+                        </div> 
+
+                    </form>
+                </div>
             </div>
         </div>
-    </div>
+    {% endif %}<!--#ROL INVITADO / CUENTANTE -->
 
     <!-- Columna Derecha: Tabla Resumen de Bienes Registrados -->
-    <div class="col-12 col-xl-8">
+    <div class="{% if puede_gestionar_usuario %}col-md-8{% else %}col-md-12{% endif %}"><!--#ROL INVITADO / CUENTANTE -->
         <div class="card shadow-sm border-0 rounded-4 p-3 bg-white">
             <div class="card-body">
                 <h3 class="fw-bold mb-3 texto-tabla-lista">Inventario de Bienes Registrados</h3>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
                         <thead class="fondo-tabla-fila">
-                            <tr>   
+                            <tr>
+                                <th>Asignado a</th> 
                                 <th>Nombre</th>
                                 <th>Descripción</th>
                                 <th>Placa</th>
@@ -149,6 +167,7 @@
                         <tbody>
                             {% for b in bienes %}
                             <tr>
+                                <td class="fw-semibold text-dark">{{ b.usuario_asignado_nombre }}</td>
                                 <td class="fw-semibold text-dark">{{ b.nombre_bien }}</td>
                                 <td class="fw-semibold text-dark">{{ b.descripcion }}</td>
                                 <td class="fw-semibold text-dark">{{ b.placa}}</td>
@@ -181,19 +200,19 @@
                                 </td>
 
                                 <td class="text-center">
+                                    {% if puede_gestionar_usuario %}<!--#ROL INVITADO / CUENTANTE -->
+                                        <!-- ENLACE DE EDICIÓN: Pasa el ID como parámetro GET (?editar=ID) -->
+                                        <a href="?editar={{ b.id_bien }}" class="btn btn-sm btn-editar  rounded-pill px-3 shadow-sm">
+                                            <i class="bi bi-pencil-square"></i> Editar
+                                        </a>
 
-                                    <!-- ENLACE DE EDICIÓN: Pasa el ID como parámetro GET (?editar=ID) -->
-                                    <a href="?editar={{ b.id_bien }}" class="btn btn-sm btn-editar  rounded-pill px-3 shadow-sm">
-                                        <i class="bi bi-pencil-square"></i> Editar
-                                    </a>
-
-                                    <!-- Botón que abre la ventana flotante de confirmación -->
-                                    <a href="#eliminar-bien-{{ b.id_bien }}"
-                                       class="btn btn-sm btn-danger rounded-pill px-3 shadow-sm mt-1"
-                                       title="Eliminar">
-                                        <i class="bi bi-trash"></i> Eliminar
-                                    </a>
-
+                                        <!-- Botón que abre la ventana flotante de confirmación -->
+                                        <a href="#eliminar-bien-{{ b.id_bien }}"
+                                        class="btn btn-sm btn-danger rounded-pill px-3 shadow-sm mt-1"
+                                        title="Eliminar">
+                                            <i class="bi bi-trash"></i> Eliminar
+                                        </a>
+                                    {% endif %}<!--#ROL INVITADO / CUENTANTE -->
                                     <!-- Ventana flotante de confirmación estilo Bootstrap -->
                                     <div id="eliminar-bien-{{ b.id_bien }}" class="visor-css">
                                         <div class="visor-css-caja text-start" style="min-width: 320px; max-width: 440px;">
